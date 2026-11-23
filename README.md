@@ -8,6 +8,7 @@ Site de révision statique : cours semaine par semaine, exercices et activités 
 - Cours : présentation des graphes, modélisation et représentation (UML, matrice d'adjacence, liste d'arêtes, liste de successeurs), coloration.
 - Corrigés : activités 1, 2 (sujets A et B), 3 et 4, exercices 1 à 5, questions sur K<sub>n</sub>.
 - Fiche « À retenir » imprimable.
+- **Fiche de révision globale** (onglet « 📌 Fiche révision », `parts/p17_fiche_revision.html`) : ce qu'il faut retenir des semaines 1 à 4, les algorithmes à connaître (coloration, BFS/DFS, parents, composantes, Dijkstra) avec pseudo-code, déroulés et complexités, méthodes d'examen, Java utile, pièges et questions de cours.
 - QCM de 46 questions corrigées avec explications (progression enregistrée dans le navigateur).
 - Atelier : algorithme séquentiel, degré décroissant, DSATUR ou ordre manuel sur 7 graphes.
 
@@ -47,4 +48,5 @@ python -m http.server 8000
 
 Pour modifier le contenu : éditer les fichiers de `parts/` puis lancer `python outils/build.py`.
 Les schémas de la fiche de la semaine 3 sont des fragments `parts/figs/f3_*.html` produits par `python outils/gen_fiche_figs.py` (qui écrit aussi leur CSS dans `css/style.css`, entre deux marqueurs `FIGURES FICHE S3`) ; relancer ce script puis `build.py` après toute modification.
+Les schémas et tableaux de la fiche de révision sont produits par `python outils/gen_revision_figs.py` (fragments `parts/figs/r_*.html`, valeurs calculées par les algorithmes) ; le relancer puis `build.py` après modification.
 Pour ajouter une semaine : nouveaux fragments dans `parts/`, une entrée dans `PARTS` de `build.py`, un bouton dans la barre de navigation (`p0_head.html`) et un bloc dans `js/qcm-data.js`.

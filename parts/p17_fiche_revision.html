@@ -1,0 +1,360 @@
+<!-- ============ FICHE DE RÉVISION GLOBALE (semaines 1 à 4) ============ -->
+<!-- Les schémas r_*.html sont générés par outils/gen_revision_figs.py ; les f3_*.html par outils/gen_fiche_figs.py. -->
+<section class="view" id="view-revision">
+  <div class="pane fiche toc-auto active" data-pane="fiche">
+    <button class="btn ghost printbtn" onclick="window.print()">🖨️ Imprimer</button>
+    <h1>📌 Fiche de révision — Théorie des graphes</h1>
+    <p class="lead">Tout ce qu'il faut savoir pour l'évaluation, en une page : <b>ce qu'il faut retenir</b> (S1 à S4), <b>les algorithmes à connaître</b> avec leur idée, leur pseudo-code, leur déroulé et leur complexité, <b>comment choisir</b>, <b>comment dérouler à la main</b>, le Java utile et les pièges. Chaque semaine garde sa propre fiche « À retenir » plus détaillée ; celle-ci les relie.</p>
+    {{PART:figs/r_plan.html}}
+
+    <!-- ====================================================== 1. À RETENIR -->
+    <div class="rev-sec">
+    <h2>1. Ce qu'il faut retenir</h2>
+
+    <h3>Vocabulaire de base (S1)</h3>
+    <div class="tw"><table>
+      <tr><th>Notion</th><th>À retenir</th></tr>
+      <tr><td><b>Graphe</b></td><td>sommets + liens : <b>arêtes</b> (non orienté, paires {u, v}) ou <b>arcs</b> (orienté, couples (u, v) : u prédécesseur, v successeur)</td></tr>
+      <tr><td>Ordre / taille</td><td><b>n</b> = nombre de sommets, <b>m</b> = nombre d'arêtes (d'arcs) — ne pas les confondre</td></tr>
+      <tr><td>Simple / multigraphe / boucle</td><td>simple : ni boucle ni lien multiple ; multigraphe : plusieurs liens entre deux sommets (<b>successeurs ≠ arcs sortants</b>) ; boucle : lien d'un sommet vers lui-même</td></tr>
+      <tr><td>Étiqueté / valué / pondéré</td><td>étiquettes quelconques / étiquettes numériques / poids <b>positifs</b></td></tr>
+      <tr><td>Degré</td><td>deg(s) = nombre d'arêtes incidentes ; deg(s) ≤ n − 1 ; <b>Σ deg = 2m</b> ; isolé : degré 0 ; pendant : degré 1</td></tr>
+      <tr><td>Sous-graphe / graphe partiel</td><td>sous-graphe : on garde certains <b>sommets</b> (et les arêtes entre eux) ; graphe partiel : on garde tous les sommets mais certaines <b>arêtes</b></td></tr>
+      <tr><td>K<sub>n</sub> (complet)</td><td>tous les degrés n − 1 ; n(n − 1)/2 arêtes ; χ(K<sub>n</sub>) = n</td></tr>
+      <tr><td>Chemin / chaîne</td><td>suite d'arcs (d'arêtes) contigus ; <b>longueur = nombre d'arcs</b> ; <b>simple</b> : pas deux fois le même arc ; <b>élémentaire</b> : pas deux fois le même sommet (élémentaire ⇒ simple)</td></tr>
+      <tr><td>Circuit / cycle</td><td>chemin (chaîne) qui revient à son départ ; plus petit : 2 arcs (orienté), 3 arêtes (non orienté simple)</td></tr>
+      <tr><td>Desc(x) / Asc(x)</td><td>atteignables <b>depuis</b> x / sommets <b>qui atteignent</b> x</td></tr>
+      <tr><td>Arborescence</td><td>une racine, un <b>unique chemin</b> de la racine vers chaque sommet ; n − 1 arcs ; sans circuit</td></tr>
+      <tr><td>Connexité</td><td>connectés = reliés par une chaîne (orientation ignorée) ; <b>composantes connexes</b> = classes d'équivalence ; connexe ⇔ une seule composante</td></tr>
+    </table></div>
+
+    <h3>Représenter un graphe (S1, S2)</h3>
+    {{PART:figs/r_repr.html}}
+    <div class="tw"><table>
+      <tr><th>Opération</th><th>Matrice d'adjacence</th><th>Liste de successeurs</th><th>Liste d'arêtes</th></tr>
+      <tr><td>Mémoire</td><td>n²</td><td>n + m</td><td>m</td></tr>
+      <tr><td>i et j adjacents ?</td><td><b>O(1)</b></td><td>O(deg(i))</td><td>O(m)</td></tr>
+      <tr><td>Successeurs d'un sommet</td><td>O(n) (parcourir la ligne)</td><td><b>direct</b>, O(deg)</td><td>O(m)</td></tr>
+      <tr><td>Degré d'un sommet</td><td>O(n)</td><td><b>O(1)</b></td><td>O(m)</td></tr>
+      <tr><td>À privilégier</td><td>graphes denses, tests d'adjacence</td><td>graphes peu denses, parcours (O(n + m))</td><td>liens riches, multigraphes</td></tr>
+    </table></div>
+    <ul>
+      <li><b>Matrice</b> : ligne i = successeurs de i, colonne j = prédécesseurs de j ; symétrique en non orienté ; en pondéré on y met le poids (et une valeur « pas de lien »).</li>
+      <li><b>Liste de successeurs</b> : en non orienté, chaque arête est stockée <b>deux fois</b> ; pour retrouver vite les prédécesseurs, ajouter une liste de prédécesseurs.</li>
+      <li>Un modèle de <b>conception</b> (UML, ce que représentent sommets et liens) n'est pas le modèle d'<b>implémentation</b> (structures, performances). Démarche : modèle → mise à l'épreuve → limites → modèle enrichi.</li>
+    </ul>
+
+    <h3>Complexité et familles d'algorithmes (S2)</h3>
+    <div class="tw"><table>
+      <tr><th>Approche</th><th>Principe</th><th>Garantie</th></tr>
+      <tr><td><b>Exhaustif</b> (brute force)</td><td>teste toutes les solutions</td><td>optimal, mais exponentiel</td></tr>
+      <tr><td><b>Glouton</b></td><td>meilleur choix local, sans retour en arrière</td><td>rapide, optimum <b>non garanti</b></td></tr>
+      <tr><td><b>Heuristique</b></td><td>règle de choix qui guide vers une bonne solution</td><td>aucune garantie d'optimalité</td></tr>
+    </table></div>
+    {{PART:figs/r_complexite.html}}
+    <ul>
+      <li>La complexité compte des <b>opérations</b> en fonction de la taille n (ordre de grandeur O(f(n)), pire cas). Un algorithme est <b>raisonnable</b> s'il est polynomial ; un problème est <b>facile</b> s'il admet un algorithme déterministe raisonnable, <b>probablement difficile</b> si on ne sait pas le prouver facile (ex. nombre chromatique).</li>
+      <li>Repères : recherche linéaire O(n) ; tri par insertion O(n²) ; tri rapide O(n log n) ; exhaustif O(kⁿ) ou O(n!).</li>
+      <li>La complexité dépend de la <b>représentation</b> : tous les degrés coûtent O(n²) avec une matrice, O(n + m) avec des listes.</li>
+    </ul>
+
+    <h3>Coloration (S1, S2)</h3>
+    <ul>
+      <li><b>Coloration propre</b> : deux sommets adjacents ont des couleurs différentes. <b>k-colorable</b> : coloration propre avec k couleurs. <b>χ(G)</b> : plus petit k tel que G soit k-colorable.</li>
+      <li>Deux sommets <b>non</b> adjacents peuvent (et c'est le but) partager une couleur. Modéliser : sommets = objets, arêtes = <b>conflits</b>, couleurs = ressources (créneaux, zones, fréquences, registres).</li>
+      <li><b>Encadrement</b> : <b>ω(G) ≤ χ(G) ≤ 1 + Δ(G)</b> (ω = taille de la plus grande clique, Δ = degré maximum). Un graphe est 2-colorable ⇔ il n'a <b>aucun cycle impair</b> (biparti).</li>
+      <li>Production (trouver une coloration), minimisation (trouver χ) et décision (G est-il k-colorable ?) sont des problèmes <b>difficiles</b> : on utilise des heuristiques gloutonnes qui donnent toujours une coloration <b>propre</b> mais pas forcément optimale.</li>
+      <li><b>Prouver χ(G) = k</b> : une borne inférieure (une clique K<sub>k</sub>, ou « pas 2-colorable : cycle impair ») <b>et</b> une coloration à k couleurs.</li>
+    </ul>
+
+    <h3>Chemins, parcours et connexité (S3)</h3>
+    <ul>
+      <li>Explorer depuis s découvre <b>exactement</b> les sommets atteignables depuis s (Desc(s) ∪ {s}), quelle que soit la stratégie ; seul l'<b>ordre</b> change.</li>
+      <li>On mémorise le <b>parent</b> de chaque sommet à sa découverte : les arcs parent → enfant forment une <b>arborescence de parcours</b>, d'où le chemin racine → x en remontant les parents.</li>
+      <li>Le <b>BFS</b> donne un chemin avec le <b>moins d'arcs</b> ; le DFS ne garantit rien.</li>
+      <li><b>Faible connexité</b> : on ignore l'orientation ; une exploration par <b>composante</b> (marques partagées). Connexe d'ordre n ⇒ au moins n − 1 arêtes ; acyclique ⇒ au plus n − 1 ; connexe et acyclique ⇒ exactement n − 1 (arbre).</li>
+    </ul>
+
+    <h3>Graphes pondérés (S4)</h3>
+    <ul>
+      <li><b>Longueur</b> = nombre d'arcs ; <b>longueur pondérée</b> = somme des poids : l(c) = Σ p(arc). Le <b>plus court chemin pondéré</b> n'a pas forcément le moins d'arcs.</li>
+      <li>Le BFS ne suffit plus : sa première découverte d'un sommet n'est pas forcément par le chemin de plus petit poids. Il faut une <b>distance provisoire</b> dp(s) mise à jour : c'est Dijkstra.</li>
+      <li>Modéliser le métro : station = sommet, tronçon = arc (multigraphe orienté sans boucle) ; <b>association qualifiée</b> (nom de station → Station) implémentée par une <b>HashMap</b>.</li>
+    </ul>
+    </div>
+
+    <!-- ====================================================== 2. ALGORITHMES -->
+    <div class="rev-sec">
+    <h2>2. Les algorithmes à connaître</h2>
+    <p>Pour chacun : <b>à quoi il sert</b>, <b>l'idée</b>, le <b>pseudo-code</b>, un <b>exemple déroulé</b>, la <b>complexité</b> et le <b>piège</b> habituel.</p>
+
+    <!-- ---------- COLORATION ---------- -->
+    <div class="algo" id="alg-seq">
+      <h3>Coloration séquentielle (et ordonnée)</h3>
+      <div class="meta"><span class="tag">S1–S2</span><span class="tag">glouton</span><span class="tag warm">O(n²) matrice · O(n + m) listes</span></div>
+      <p><b>But</b> : obtenir une coloration propre, vite. <b>Idée</b> : prendre les sommets un par un, dans un ordre donné, et donner à chacun la <b>plus petite couleur non utilisée par ses voisins déjà colorés</b>.</p>
+      <pre class="code"><code>pour chaque sommet s, dans l'ordre :
+    interdites ← couleurs des voisins de s déjà colorés
+    couleur(s) ← plus petite couleur ∉ interdites</code></pre>
+      <ul>
+        <li>Toujours une coloration <b>propre</b> ; au plus <b>Δ + 1</b> couleurs ; <b>pas forcément optimale</b> ; le résultat <b>dépend de l'ordre</b>.</li>
+        <li><b>Séquentiel ordonné</b> : on trie d'abord les sommets par <b>degré décroissant</b> (O(n log n) avec un tri, ordre calculé une fois). Les sommets les plus contraints sont colorés en premier.</li>
+      </ul>
+      {{PART:figs/r_ordre.html}}
+      <div class="box warn"><div class="bt">Piège</div>Le glouton ne prouve jamais que le résultat est minimal : il faut une <b>borne inférieure</b> (clique) pour conclure que c'est χ(G).</div>
+    </div>
+
+    <div class="algo" id="alg-wp">
+      <h3>Welsh-Powell</h3>
+      <div class="meta"><span class="tag">S2</span><span class="tag">glouton</span><span class="tag warm">O(n²)</span></div>
+      <p><b>Idée</b> : trier les sommets par degré décroissant, puis colorer <b>une couleur à la fois</b> : on donne la couleur courante au premier sommet non coloré, puis à <b>tous les suivants non adjacents</b> aux sommets déjà de cette couleur ; on passe ensuite à la couleur suivante.</p>
+      <pre class="code"><code>trier les sommets par degré décroissant
+couleur ← 1
+tant qu'il reste des sommets non colorés :
+    pour chaque sommet s non coloré, dans l'ordre :
+        si aucun voisin de s n'a la couleur courante : couleur(s) ← couleur
+    couleur ← couleur + 1</code></pre>
+      <div class="box warn"><div class="bt">Piège</div>Welsh-Powell = <b>une couleur à la fois</b> (remplissage maximal) ; le séquentiel ordonné et DSATUR = <b>un sommet à la fois</b>.</div>
+    </div>
+
+    <div class="algo" id="alg-dsatur">
+      <h3>DSATUR</h3>
+      <div class="meta"><span class="tag">S2</span><span class="tag">glouton dynamique</span><span class="tag warm">O(n²)</span></div>
+      <p><b>Idée</b> : à chaque étape, colorer le sommet <b>le plus contraint</b> : celui de plus grande <b>saturation</b> (nombre de couleurs <b>différentes</b> chez ses voisins déjà colorés), à égalité celui de plus grand degré ; il reçoit la plus petite couleur libre. Contrairement aux précédents, l'ordre est <b>dynamique</b>.</p>
+      <pre class="code"><code>tant qu'il reste des sommets non colorés :
+    choisir s non coloré de saturation maximale (puis de degré maximal)
+    couleur(s) ← plus petite couleur non utilisée par ses voisins
+    mettre à jour la saturation des voisins de s</code></pre>
+      <div class="box warn"><div class="bt">Piège</div>Saturation = nombre de couleurs <b>différentes</b> chez les voisins, pas le nombre de voisins colorés.</div>
+      <h4>Les quatre algorithmes sur le même graphe (exercice 4, produits chimiques p1 … p8)</h4>
+      {{PART:figs/r_table_col.html}}
+      <p>Résultat à connaître : séquentiel <b>3</b> couleurs, ordonné / Welsh-Powell / DSATUR <b>2</b> ; χ = 2 (le graphe est biparti). Autres résultats (activité 5) : activité 4 → χ = 4, séquentiel 5 ; exercice 5 → χ = 2, séquentiel 3.</p>
+    </div>
+
+    <div class="algo" id="alg-brute">
+      <h3>Coloration exhaustive (brute force)</h3>
+      <div class="meta"><span class="tag">S2</span><span class="tag warm">O(kⁿ)</span></div>
+      <p>Tester les k<sup>n</sup> façons d'attribuer k couleurs à n sommets et garder une coloration propre : <b>exact</b> (donne χ) mais <b>exponentiel</b>, inutilisable dès que n grandit. À réserver aux petits graphes ou à la vérification.</p>
+    </div>
+
+    <!-- ---------- EXPLORATION ---------- -->
+    <div class="algo" id="alg-expl">
+      <h3>Exploration d'un graphe : BFS (largeur) et DFS (profondeur)</h3>
+      <div class="meta"><span class="tag">S2–S3</span><span class="tag warm">O(n + m) listes · O(n²) matrice</span></div>
+      <p><b>But</b> : découvrir les sommets <b>atteignables</b> depuis un sommet s<sub>0</sub>, dans un certain ordre. <b>Idée</b> : une <b>collection</b> de sommets « découverts mais pas encore explorés ». On en retire un, on regarde ses successeurs, on ajoute les nouveaux. La <b>file</b> donne le BFS, la <b>pile</b> le DFS.</p>
+      {{PART:figs/r_etats.html}}
+      <pre class="code"><code>marquer s0 ; ajouter s0 à la collection
+tant que la collection n'est pas vide :
+    retirer s   (file : le plus ancien ; pile : le dernier ajouté)
+    pour chaque successeur t de s :
+        si t n'est pas marqué :
+            marquer t ; ajouter t à la collection</code></pre>
+      <pre class="code"><code>DFS récursif :
+explorer(s) :
+    pour chaque successeur t de s :
+        si t n'est pas marqué :
+            marquer t ; explorer(t)</code></pre>
+      <div class="tw"><table>
+        <tr><th></th><th>BFS (file)</th><th>DFS (pile ou récursif)</th></tr>
+        <tr><td>Ordre</td><td>par niveaux : distance 1, puis 2, puis 3…</td><td>va au bout d'un chemin, revient au dernier embranchement</td></tr>
+        <tr><td>Plus courts chemins</td><td><b>minimum d'arcs</b> garanti</td><td>aucune garantie</td></tr>
+        <tr><td>Structure</td><td><code>Queue</code> / <code>ArrayDeque</code> : <code>add</code>, <code>poll</code></td><td><code>Stack</code> : <code>push</code>, <code>pop</code> (ou récursivité)</td></tr>
+        <tr><td>Complexité</td><td colspan="2">O(n + m) avec des listes de successeurs (chaque sommet entre une fois, chaque arc est regardé une fois) ; O(n²) avec une matrice</td></tr>
+      </table></div>
+      {{PART:figs/f3_file_pile.html}}
+      <div class="box ret"><div class="bt">À retenir</div>
+        <ul>
+          <li><b>Marquer à l'ajout</b> dans la collection (découverte), pas au retrait : sinon un sommet entre plusieurs fois.</li>
+          <li>Successeurs parcourus dans l'<b>ordre imposé</b> (souvent alphabétique) : il fixe l'ordre obtenu.</li>
+          <li>La pile et la récursivité ne donnent <b>pas le même ordre</b> (la pile marque tous les successeurs d'un coup). Ex. 7 depuis C : file → C B D G H A E J I ; pile → C B D G H J I A E ; récursif → C B A D E I G H J.</li>
+          <li>Les sommets non atteignables restent non découverts (ex. 7 : F).</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="algo" id="alg-parents">
+      <h3>Plus court chemin en nombre d'arcs : parents et reconstruction</h3>
+      <div class="meta"><span class="tag">S3</span><span class="tag warm">O(n + m)</span></div>
+      <p><b>Idée</b> : pendant un BFS, noter <b>parent[t] = s</b> au moment où t est marqué. Le chemin s<sub>0</sub> → x se lit en remontant les parents depuis x, puis en inversant.</p>
+      <pre class="code"><code>chemin(x) :
+    liste ← [ ]
+    tant que x ≠ null :
+        ajouter x au début de liste
+        x ← parent[x]
+    retourner liste   (si le départ n'est pas atteint : x non atteignable)</code></pre>
+      {{PART:figs/f3_parents.html}}
+      <div class="box warn"><div class="bt">Pièges</div>Le tableau des parents n'est valable que pour les chemins qui partent de <b>sa racine</b>. Le BFS minimise le <b>nombre d'arcs</b>, pas une somme de poids (→ Dijkstra).</div>
+    </div>
+
+    <div class="algo" id="alg-cc">
+      <h3>Composantes (faiblement) connexes</h3>
+      <div class="meta"><span class="tag">S3</span><span class="tag warm">O(n + m)</span></div>
+      <p><b>Idée</b> : une exploration depuis s découvre exactement la composante de s (en non orienté). Pour avoir <b>toutes</b> les composantes : relancer une exploration depuis chaque sommet non encore marqué, en <b>partageant les marques</b>.</p>
+      <pre class="code"><code>nbComposantes ← 0
+pour chaque sommet s :
+    si s n'est pas marqué :
+        nbComposantes ← nbComposantes + 1
+        explorer depuis s   (marque toute la composante de s)</code></pre>
+      {{PART:figs/f3_connexe.html}}
+      <div class="box warn"><div class="bt">Pièges</div>Une exploration par <b>composante</b>, pas par sommet. En orienté, la <b>faible</b> connexité ignore l'orientation (il faut suivre successeurs <b>et</b> prédécesseurs) ; « faiblement connexe » n'implique pas « tout est atteignable depuis un sommet ».</div>
+    </div>
+
+    <!-- ---------- DIJKSTRA ---------- -->
+    <div class="algo" id="alg-dij">
+      <h3>Algorithme de Dijkstra</h3>
+      <div class="meta"><span class="tag">S4</span><span class="tag">plus court chemin pondéré</span><span class="tag warm">O(n²) ou O(m + n log n)</span></div>
+      <p><b>But</b> : trouver les plus courts chemins <b>pondérés</b> depuis un sommet s<sub>0</sub>, quand les poids sont <b>positifs ou nuls</b>. <b>Idée</b> : garder une <b>distance provisoire dp(s)</b> et un <b>parent</b> pour chaque sommet ; à chaque étape, <b>marquer</b> le sommet non marqué de plus petite dp : sa distance est alors <b>définitive</b> ; puis améliorer ses successeurs non marqués.</p>
+      <pre class="code"><code>dp(s0) ← 0 ; dp(s) ← ∞ pour les autres ; aucun sommet marqué ; parent ← aucun
+répéter :
+    smin ← sommet non marqué de plus petite dp (arrêt si aucun, ou si dp = ∞)
+    marquer smin
+    pour chaque successeur s de smin non marqué :
+        si dp(smin) + poids(smin, s) &lt; dp(s) :
+            dp(s) ← dp(smin) + poids(smin, s)
+            parent(s) ← smin</code></pre>
+      {{PART:figs/r_dijkstra.html}}
+      <p>Déroulé de l'exercice 9 depuis B (les valeurs en gras sont définitives ; entre parenthèses, le parent) :</p>
+      {{PART:figs/r_table_dij.html}}
+      <ul>
+        <li><b>Pourquoi ça marche</b> : si smin avait un chemin plus court, il passerait par un sommet non marqué de dp ≤ dp(smin) ; avec des poids ≥ 0 il ne peut pas être plus court, contradiction. La preuve <b>suppose les poids ≥ 0</b>.</li>
+        <li><b>Sortie</b> : une <b>arborescence</b> des plus courts chemins enracinée en s<sub>0</sub> ; chemin = remonter les parents (B → C → A → F, longueur 9).</li>
+        <li><b>Arrêt</b> : quand il n'y a plus de sommet non marqué à distance finie ; pour un chemin vers t seulement, dès que <b>t est marqué</b> (pas découvert).</li>
+        <li><b>Cas particulier</b> : tous les poids valent 1 ⇒ Dijkstra se comporte comme le <b>BFS</b>.</li>
+        <li><b>Complexité</b> : minimum cherché dans un tableau → O(n²) ; avec une <b>file de priorité</b> (tas, O(log n)) et des listes de successeurs → <b>O(m + n log n)</b> (O(n²) avec une matrice).</li>
+        <li><b>Limites</b> : poids négatifs → Bellman-Ford ou Floyd-Warshall ; très grands réseaux → prétraitements (Contraction Hierarchies, ALT) ; destination connue → A* ; plusieurs critères → front de Pareto.</li>
+      </ul>
+      {{PART:figs/r_bfs_dij.html}}
+      <div class="box warn"><div class="bt">Pièges</div>
+        <ul>
+          <li>Ne pas mettre à jour un sommet <b>déjà marqué</b>.</li>
+          <li>Plus court <b>pondéré</b> ≠ moins d'arcs : A → D vaut 13 (3 arcs) alors que le BFS trouverait 15 (2 arcs).</li>
+          <li>Avec un poids négatif, Dijkstra peut donner un résultat <b>faux</b>.</li>
+        </ul>
+      </div>
+    </div>
+    </div>
+
+    <!-- ====================================================== 3. CHOISIR -->
+    <div class="rev-sec">
+    <h2>3. Quel algorithme choisir ?</h2>
+    {{PART:figs/r_choix.html}}
+    <div class="tw"><table>
+      <tr><th>Algorithme</th><th>Matrice</th><th>Listes</th><th>Garantie</th></tr>
+      <tr><td>Séquentiel</td><td>O(n²)</td><td>O(n + m)</td><td>coloration propre, ≤ Δ + 1 couleurs, pas optimale, dépend de l'ordre</td></tr>
+      <tr><td>Séquentiel ordonné</td><td>O(n²)</td><td>O(n log n + m)</td><td>idem, meilleur en pratique</td></tr>
+      <tr><td>Welsh-Powell</td><td>O(n²)</td><td>O(n²)</td><td>idem (une couleur à la fois)</td></tr>
+      <tr><td>DSATUR</td><td>O(n²)</td><td>O(n²)</td><td>idem (ordre dynamique)</td></tr>
+      <tr><td>Brute force</td><td colspan="2">O(kⁿ)</td><td><b>optimal</b> (exact), inutilisable en grand</td></tr>
+      <tr><td>BFS / DFS</td><td>O(n²)</td><td><b>O(n + m)</b></td><td>atteignables ; BFS : moins d'arcs</td></tr>
+      <tr><td>Composantes connexes</td><td>O(n²)</td><td>O(n + m)</td><td>une exploration par composante</td></tr>
+      <tr><td>Dijkstra (tableau)</td><td>O(n²)</td><td>O(n²)</td><td>plus court pondéré, poids ≥ 0</td></tr>
+      <tr><td>Dijkstra (file de priorité)</td><td>O(n²)</td><td>O(m + n log n)</td><td>idem</td></tr>
+    </table></div>
+    </div>
+
+    <!-- ====================================================== 4. MÉTHODES -->
+    <div class="rev-sec">
+    <h2>4. Dérouler à la main (méthodes d'examen)</h2>
+    <div class="tw"><table>
+      <tr><th>Question type</th><th>Méthode</th></tr>
+      <tr><td><b>Colorer</b> avec un algorithme donné</td><td>1) calculer les <b>degrés</b> et l'ordre demandé ; 2) tableau sommet | couleurs interdites | couleur choisie ; 3) vérifier <b>chaque arête</b> à la fin ; 4) donner le <b>nombre de couleurs</b>.</td></tr>
+      <tr><td><b>Justifier χ(G) = k</b></td><td>exhiber une <b>clique de taille k</b> (borne inférieure) <b>et</b> une coloration à k couleurs (borne supérieure). Pour k = 2 : pas de cycle impair.</td></tr>
+      <tr><td><b>Dérouler un parcours</b> (BFS / DFS)</td><td>liste des successeurs dans l'ordre imposé ; tableau étape | sommet retiré | nouveaux découverts | collection (file : tête à gauche ; pile : sommet à droite) ; marquer à l'ajout ; ne pas oublier les non atteignables ; noter parent[x] = y à la découverte.</td></tr>
+      <tr><td><b>Chemin vers x</b></td><td>remonter les parents depuis x jusqu'à la racine, puis inverser ; si la racine n'est jamais atteinte, x n'est pas atteignable.</td></tr>
+      <tr><td><b>Dijkstra</b></td><td>tableau avec une ligne par étape et, pour chaque sommet, <b>dp (parent)</b> ; à chaque ligne : marquer la plus petite dp non marquée, mettre à jour ses successeurs non marqués ; reporter les dp <b>inchangées</b> ; lire le chemin par les parents ; vérifier en additionnant les poids.</td></tr>
+      <tr><td><b>Représenter</b> un graphe</td><td>matrice : ligne = successeurs, colonne = prédécesseurs, symétrique en non orienté ; liste de successeurs : une arête non orientée apparaît deux fois.</td></tr>
+      <tr><td><b>Complexité</b> demandée</td><td>identifier ce qui est répété (boucle sur les sommets, sur les arcs) et la <b>représentation</b> utilisée ; justifier par « chaque sommet une fois, chaque arc une fois » pour O(n + m).</td></tr>
+    </table></div>
+    </div>
+
+    <!-- ====================================================== 5. JAVA -->
+    <div class="rev-sec">
+    <h2>5. Le Java à connaître</h2>
+    <div class="tw"><table>
+      <tr><th>Besoin</th><th>Structure</th><th>Méthodes</th></tr>
+      <tr><td>File (BFS)</td><td><code>Queue&lt;Sommet&gt; file = new ArrayDeque&lt;&gt;();</code></td><td><code>add</code>, <code>poll</code> (retire la tête, <code>null</code> si vide), <code>peek</code>, <code>isEmpty</code></td></tr>
+      <tr><td>Pile (DFS)</td><td><code>Stack&lt;Sommet&gt; pile = new Stack&lt;&gt;();</code></td><td><code>push</code>, <code>pop</code>, <code>peek</code>, <code>isEmpty</code></td></tr>
+      <tr><td>Marques</td><td><code>ArrayList&lt;Boolean&gt;</code> ou <code>boolean[]</code> indexé par <code>getId()</code> (ids de 0 à n − 1), ou <code>HashSet</code></td><td><code>get</code>, <code>set</code> ; <code>add</code>, <code>contains</code> (O(1) en moyenne)</td></tr>
+      <tr><td>Parents</td><td><code>ArrayList&lt;Sommet&gt; l_parents</code> indexée par l'id (<code>null</code> = pas de parent)</td><td><code>set(succ.getId(), s)</code></td></tr>
+      <tr><td>Clé → valeur (métro)</td><td><code>HashMap&lt;String, Station&gt;</code></td><td><code>put</code>, <code>get</code> (<code>null</code> si absente), <code>containsKey</code>, <code>keySet</code>, <code>values</code> ; ordre non garanti (<code>LinkedHashMap</code> garde l'insertion)</td></tr>
+      <tr><td>File de priorité (Dijkstra)</td><td><code>PriorityQueue&lt;E&gt;</code> avec <code>Comparable</code> ou <code>Comparator</code></td><td><code>add</code>, <code>peek</code> (consulte), <code>poll</code> (retire le plus prioritaire)</td></tr>
+      <tr><td>Trier par degré décroissant</td><td><code>ordre.sort((a, b) -&gt; deg[b] - deg[a]);</code></td><td>tri stable en O(n log n) ; calculer les degrés <b>une seule fois</b></td></tr>
+    </table></div>
+    <pre class="code"><code>// BFS du cours (activité 8) : liste des sommets découverts
+public ArrayList&lt;Sommet&gt; explorerLargeur(Sommet s) {
+    ArrayList&lt;Sommet&gt; l_decouverts = new ArrayList&lt;&gt;();
+    Queue&lt;Sommet&gt; file = new ArrayDeque&lt;&gt;();
+    ArrayList&lt;Boolean&gt; marque = new ArrayList&lt;&gt;(l_sommets.size());
+    for (int i = 0; i &lt; l_sommets.size(); i++) marque.add(i, false);
+    file.add(s);
+    marque.set(s.getId(), true);
+    l_decouverts.add(s);
+    while (!file.isEmpty()) {
+        s = file.poll();
+        for (Sommet succ : s.getSuccesseurs()) {
+            if (!marque.get(succ.getId())) {
+                marque.set(succ.getId(), true);   // on marque à la découverte
+                file.add(succ);
+                l_decouverts.add(succ);
+            }
+        }
+    }
+    return l_decouverts;
+}</code></pre>
+    <ul>
+      <li><b>DFS itératif</b> : même code avec <code>Stack</code>, <code>push</code> / <code>pop</code>. <b>DFS récursif</b> : jusqu'à n appels imbriqués (risque de <code>StackOverflowError</code> sur un très long chemin).</li>
+      <li><b>BFS avec parents</b> : ajouter <code>l_parents.set(succ.getId(), s);</code> au moment de la découverte.</li>
+      <li><b>Dijkstra (tableau)</b> : tableaux <code>marque[]</code>, <code>dp[]</code>, <code>parent[]</code> ; recherche du minimum en O(n) ; chemin par <code>for (int x = i; x != -1; x = parent[x])</code> en insérant au début d'une <code>LinkedList</code>.</li>
+      <li><b>Dijkstra (file de priorité)</b> : on réinsère un sommet à chaque amélioration de sa distance et on <b>ignore les entrées périmées</b> (déjà marquées).</li>
+      <li>Une matrice d'adjacence coûte O(n²) en mémoire (creuse si peu de liens) et les sommets ne « connaissent » pas leurs voisins ; une liste de successeurs est plus « objet ».</li>
+    </ul>
+    </div>
+
+    <!-- ====================================================== 6. PIÈGES -->
+    <div class="rev-sec">
+    <h2>6. Les pièges qui font perdre des points</h2>
+    <div class="tw"><table>
+      <tr><th>Piège</th><th>Ce qu'il faut dire</th></tr>
+      <tr><td>Ordre ≠ taille</td><td>ordre = nombre de sommets ; taille = nombre d'arêtes (d'arcs)</td></tr>
+      <tr><td>Sous-graphe ≠ graphe partiel</td><td>on retire des <b>sommets</b> / on retire des <b>arêtes</b></td></tr>
+      <tr><td>Longueur d'un chemin</td><td>nombre d'<b>arcs</b> (4 sommets ⇒ longueur 3) ; longueur pondérée = somme des poids</td></tr>
+      <tr><td>Simple / élémentaire</td><td>élémentaire ⇒ simple, jamais l'inverse</td></tr>
+      <tr><td>Matrice d'adjacence</td><td>ligne = successeurs, colonne = prédécesseurs</td></tr>
+      <tr><td>Glouton = optimal ?</td><td>non : propre mais pas minimal ; χ demande une borne inférieure</td></tr>
+      <tr><td>Saturation</td><td>couleurs <b>différentes</b> chez les voisins, pas le nombre de voisins colorés</td></tr>
+      <tr><td>Welsh-Powell</td><td>une <b>couleur</b> à la fois (les autres : un sommet à la fois)</td></tr>
+      <tr><td>Moment du marquage</td><td>à l'<b>ajout</b> dans la collection, pas au retrait</td></tr>
+      <tr><td>Pile ≠ récursivité</td><td>deux DFS valides, deux ordres ; découverte ≠ exploration</td></tr>
+      <tr><td>Ce que découvre un parcours</td><td>seulement les <b>atteignables</b> depuis le départ</td></tr>
+      <tr><td>BFS et plus court chemin</td><td>minimal en <b>arcs</b> seulement, pas en poids</td></tr>
+      <tr><td>Faible connexité</td><td>orientation ignorée ; une exploration par composante</td></tr>
+      <tr><td>Dijkstra</td><td>on s'arrête à t <b>marqué</b> ; on ne met pas à jour un sommet marqué ; poids ≥ 0 indispensable</td></tr>
+      <tr><td>HashMap</td><td>ordre d'itération ≠ ordre d'insertion ; <code>get</code> renvoie <code>null</code> si la clé manque</td></tr>
+      <tr><td><code>peek()</code> / <code>poll()</code></td><td>consulte / retire</td></tr>
+    </table></div>
+    </div>
+
+    <!-- ====================================================== 7. AUTO-TEST -->
+    <div class="rev-sec qa">
+    <h2>7. Questions de cours pour s'auto-tester</h2>
+    <p>Réponds de tête, puis ouvre pour vérifier.</p>
+    <details><summary>Pourquoi le glouton ne donne-t-il pas toujours χ(G) ? Comment prouver qu'une coloration est optimale ?</summary><p>Il fait un choix local (plus petite couleur libre) sans revenir en arrière : le résultat dépend de l'ordre (chemin a–b–c–d avec l'ordre a, d, b, c : 3 couleurs alors que χ = 2). Pour prouver l'optimalité : une <b>clique</b> de taille k donne χ ≥ k, et une coloration à k couleurs donne χ ≤ k.</p></details>
+    <details><summary>Quelle différence entre Welsh-Powell, le séquentiel ordonné et DSATUR ?</summary><p>Welsh-Powell colore une <b>couleur à la fois</b> (en remplissant au maximum). Le séquentiel ordonné traite les sommets <b>un par un</b> dans l'ordre statique de degré décroissant. DSATUR choisit <b>dynamiquement</b> le sommet de plus grande saturation, puis de plus grand degré.</p></details>
+    <details><summary>Quelles bornes encadrent χ(G) ?</summary><p>ω(G) ≤ χ(G) ≤ 1 + Δ(G), avec ω la taille de la plus grande clique et Δ le degré maximum. Un graphe est 2-colorable si et seulement s'il n'a aucun cycle impair.</p></details>
+    <details><summary>Qu'est-ce qui change entre un parcours en largeur et en profondeur ? Qu'est-ce qui ne change pas ?</summary><p>Change : la collection (file / pile), donc <b>l'ordre</b> de découverte et les chemins obtenus. Ne change pas : l'<b>ensemble</b> des sommets découverts (les atteignables), la complexité O(n + m), la règle de marquage à l'ajout.</p></details>
+    <details><summary>Pourquoi le BFS donne-t-il un chemin avec un nombre minimal d'arcs ?</summary><p>La file découvre les sommets par distance croissante : d'abord ceux à 1 arc, puis à 2, etc. La première découverte d'un sommet se fait donc par un chemin de plus petit nombre d'arcs.</p></details>
+    <details><summary>Pourquoi un parcours est-il en O(n + m) avec des listes et en O(n²) avec une matrice ?</summary><p>Chaque sommet entre une fois dans la collection et est exploré une fois ; avec des listes, parcourir les successeurs de tous les sommets coûte au total m. Avec une matrice, trouver les successeurs d'un sommet coûte O(n) (ligne entière), donc n × n.</p></details>
+    <details><summary>Comment obtenir toutes les composantes connexes ?</summary><p>Une exploration depuis chaque sommet non encore marqué, avec des marques partagées : le nombre d'explorations lancées est le nombre de composantes. En orienté, on suit successeurs et prédécesseurs (faible connexité).</p></details>
+    <details><summary>Pourquoi le BFS ne suffit-il plus pour un graphe pondéré ?</summary><p>Il s'arrête à la première découverte, qui minimise le nombre d'arcs, pas le poids : A → B → D (2 arcs) pèse 15 alors que A → C → B → D (3 arcs) pèse 13. Il faut mémoriser une distance provisoire et la corriger : Dijkstra.</p></details>
+    <details><summary>Pourquoi la distance d'un sommet marqué par Dijkstra est-elle définitive ?</summary><p>Par l'absurde : un chemin plus court vers ce sommet passerait par un sommet non marqué de distance provisoire ≤, et comme les poids sont ≥ 0 il ne pourrait pas être plus court. La preuve exige donc des poids positifs ou nuls.</p></details>
+    <details><summary>Complexité de Dijkstra selon la structure utilisée ?</summary><p>Tableau pour trouver le minimum : O(n²) (matrice ou listes). File de priorité (tas) avec listes de successeurs : O(m + n log n).</p></details>
+    <details><summary>Quand utiliser une matrice plutôt qu'une liste de successeurs ?</summary><p>Matrice : graphe dense, tests d'adjacence fréquents (O(1)). Liste : graphe peu dense, parcours de voisinage (O(n + m)). Liste d'arêtes : liens riches, multigraphes.</p></details>
+    <details><summary>Comment retrouver un chemin à partir du tableau des parents ?</summary><p>On part de la destination et on remonte parent[x] jusqu'à la racine, puis on inverse la liste. Si on n'atteint jamais la racine, la destination n'est pas atteignable depuis elle.</p></details>
+    <details><summary>Qu'est-ce qu'une arborescence ? Combien d'arcs a-t-elle ?</summary><p>Un graphe orienté avec une racine et un unique chemin de la racine vers chaque sommet ; chaque sommet sauf la racine a un seul prédécesseur ; d'ordre n, elle a n − 1 arcs et aucun circuit.</p></details>
+    </div>
+
+    <div class="box prop"><div class="bt">Pour aller plus loin sur le site</div>
+      Fiches détaillées : <a href="#s1/fiche" data-go="s1/fiche">S1</a> · <a href="#s2/fiche" data-go="s2/fiche">S2</a> · <a href="#s3/fiche" data-go="s3/fiche">S3</a> · <a href="#s4/fiche" data-go="s4/fiche">S4</a>. Ateliers : <a href="#atelier" data-go="atelier">coloration</a> · <a href="#exploration" data-go="exploration">exploration</a> · <a href="#dijkstra" data-go="dijkstra">Dijkstra</a>. Puis les QCM de chaque semaine.
+    </div>
+  </div>
+</section>

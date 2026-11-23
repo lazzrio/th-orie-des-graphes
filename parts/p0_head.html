@@ -25,6 +25,7 @@
     </button>
     <nav class="nav" id="nav">
       <button data-view="accueil" data-go="accueil">Accueil</button>
+      <button data-view="revision" data-go="revision" title="Fiche de révision : ce qu'il faut retenir et les algorithmes à connaître (semaines 1 à 4)">📌 Fiche révision</button>
       <button data-view="s1" data-go="s1/cours" title="Semaine 1 — présentation, modélisation, coloration">Semaine 1</button>
       <button data-view="s2" data-go="s2/cours" title="Semaine 2 — algorithmes de coloration, complexité, exploration d'un graphe">Semaine 2</button>
       <button data-view="s3" data-go="s3/cours" title="Semaine 3 — chemins, parcours en largeur et en profondeur, connexité">Semaine 3</button>
@@ -47,11 +48,16 @@
       <span class="tag">ECE · Ing2 · 2026-2027</span>
       <h1 style="margin-top:.4em">Théorie des graphes</h1>
       <p class="lead">Le cours semaine par semaine, tous les exercices et activités corrigés, une fiche de ce qu'il faut retenir et un QCM par semaine. Un atelier permet d'exécuter les algorithmes de coloration pas à pas.</p>
-      <p><button class="btn" data-go="s1/cours">Commencer la semaine 1</button> <button class="btn ghost" data-go="atelier">Ouvrir l'atelier</button></p>
+      <p><button class="btn" data-go="s1/cours">Commencer la semaine 1</button> <button class="btn ghost" data-go="atelier">Ouvrir l'atelier</button> <button class="btn ghost" data-go="revision">Fiche de révision</button></p>
     </div>
     <div data-graph="hero" aria-hidden="true"></div>
   </div>
 
+  <h2>Révision</h2>
+  <p>Pour réviser avant l'évaluation : tout ce qu'il faut retenir et les algorithmes à connaître, en une seule page.</p>
+  <div class="cards">
+    <a class="card" data-go="revision" href="#revision"><span class="ico">📌</span><h3>Fiche de révision</h3><p>Vocabulaire, représentations, coloration, parcours, Dijkstra : idée, pseudo-code, déroulé, complexité et pièges de chaque algorithme.</p></a>
+  </div>
   <h2>Semaine 1</h2>
   <p>Présentation des graphes · modélisation et représentation · coloration (partie 1). Activités 1 à 4.</p>
   <div class="cards">

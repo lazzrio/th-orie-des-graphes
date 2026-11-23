@@ -297,3 +297,24 @@ footer{max-width:1100px;margin:0 auto;padding:0 16px 40px;color:var(--muted);fon
 .ffig .fs-cell.colh{fill:var(--warm-soft)}
 .ffig .fs-cell.rowh.colh{fill:var(--c1f)}
 /* === /FIGURES FICHE S3 === */
+
+/* === FIGURES FICHE REVISION (généré par outils/gen_revision_figs.py, ne pas éditer à la main) === */
+.ffig .fs-ax{fill:none;stroke:var(--muted);stroke-width:1.6}
+.ffig .fs-cv{fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.ffig .fs-cv.a{stroke:var(--c2s)}
+.ffig .fs-cv.b{stroke:var(--accent)}
+.ffig .fs-cv.c{stroke:var(--warm)}
+.ffig .fs-cv.d{stroke:var(--hot)}
+.algo .meta .tag{text-transform:none;letter-spacing:0}
+.rev-sec{margin-top:28px}
+.rev-sec>h2{font-size:1.35rem;padding-bottom:6px;border-bottom:2px solid var(--accent-soft)}
+.algo{border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:12px;background:var(--surface);padding:12px 16px;margin:16px 0}
+.algo>h3{margin:.1em 0 .4em}
+.algo .meta{display:flex;flex-wrap:wrap;gap:6px 8px;margin:.3em 0 .6em}
+.algo .meta .tag{font-size:.7rem}
+.algo p{margin:.4em 0}
+.qa details{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:8px 0;background:var(--surface)}
+.qa summary{cursor:pointer;font-weight:600}
+.qa details[open] summary{margin-bottom:6px;color:var(--accent)}
+@media print{.qa details{break-inside:avoid}.algo{break-inside:avoid}}
+/* === /FIGURES FICHE REVISION === */

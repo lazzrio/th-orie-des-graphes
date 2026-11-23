@@ -1,0 +1,7 @@
+<div class="tw"><table>
+<tr><th>Algorithme</th><th>Ordre / déroulé</th><th>Couleurs</th></tr>
+<tr><td><b>Séquentiel</b> (ordre p1 … p8)</td><td>p<sub>1</sub> → 1, p<sub>2</sub> → 1, p<sub>3</sub> → 2, p<sub>4</sub> → 3, p<sub>5</sub> → 1, p<sub>6</sub> → 2, p<sub>7</sub> → 1, p<sub>8</sub> → 3</td><td><b>3</b></td></tr>
+<tr><td><b>Séquentiel ordonné</b> (degré décroissant)</td><td>ordre : p<sub>3</sub>, p<sub>4</sub>, p<sub>5</sub>, p<sub>7</sub>, p<sub>8</sub>, p<sub>1</sub>, p<sub>2</sub>, p<sub>6</sub> ; p<sub>3</sub> → 1, p<sub>4</sub> → 2, p<sub>5</sub> → 2, p<sub>7</sub> → 1, p<sub>8</sub> → 2, p<sub>1</sub> → 1, p<sub>2</sub> → 2, p<sub>6</sub> → 1</td><td><b>2</b></td></tr>
+<tr><td><b>Welsh-Powell</b> (une couleur à la fois)</td><td>couleur 1 : {p<sub>3</sub>, p<sub>7</sub>, p<sub>1</sub>, p<sub>6</sub>} ; couleur 2 : {p<sub>4</sub>, p<sub>5</sub>, p<sub>8</sub>, p<sub>2</sub>}</td><td><b>2</b></td></tr>
+<tr><td><b>DSATUR</b></td><td>p<sub>3</sub> (sat 0, deg 4) → 1 ; p<sub>4</sub> (sat 1, deg 3) → 2 ; p<sub>5</sub> (sat 1, deg 2) → 2 ; p<sub>7</sub> (sat 1, deg 2) → 1 ; p<sub>8</sub> (sat 1, deg 2) → 2 ; p<sub>1</sub> (sat 1, deg 1) → 1 ; p<sub>2</sub> (sat 1, deg 1) → 2 ; p<sub>6</sub> (sat 1, deg 1) → 1</td><td><b>2</b></td></tr>
+</table></div>
