@@ -31,6 +31,13 @@ Site de révision statique : cours semaine par semaine, exercices et activités 
 - Atelier Dijkstra pas à pas (graphe de l'exercice 9, contre-exemple du BFS, réseau libre) avec comparaison au BFS.
 - Onglet **Présentations** : deux diaporamas (activité 9 ; chapitre 5 / exercice 9) au style de la semaine 3, avec téléchargement `.pptx` et texte oral (`presentations/s4/`).
 
+**Semaine 5** (chapitre 6 : forte connexité et composantes fortement connexes ; activité 10)
+- Cours : faible et forte connexité, accessibilité (Desc, Asc), graphe transposé, CFC, graphe réduit, sources et puits, test de forte connexité (intuitif puis avec le transposé, O(n + m)), CFC(x) = Desc ∩ Asc, principe de Kosaraju, enjeux ; activité 10 : modélisation d'un réseau cyclable (poids = max(0, Δaltitude)) et Dijkstra.
+- Corrigés : questions du cours, exercice 10 (transposé), exercice 11 (graphe réduit, sources et puits), Kosaraju déroulé, compte rendu de l'activité 10 (étapes 1 à 5, programme compilé et testé sur une grille 8 × 8).
+- Fiche « À retenir » et QCM de 66 questions ; la fiche de révision globale couvre maintenant les semaines 1 à 5.
+- Ateliers : forte connexité (Desc, Asc, CFC, graphe réduit, sources et puits) et itinéraires cyclables (plus court contre dénivelé minimum).
+- Onglet **Présentations** : deux diaporamas (chapitre 6 et exercices 10-11 ; activité 10) avec texte oral (`presentations/s5/`).
+
 ## Utilisation
 
 Ouvrir `index.html` dans un navigateur, ou servir le dossier :
@@ -44,7 +51,7 @@ python -m http.server 8000
 - `index.html` : page unique, générée par `outils/build.py` à partir de `parts/`
 - `parts/` : fragments HTML (cours, corrigés, fiche, QCM, atelier)
 - `css/style.css`, `js/graph.js` (rendu SVG des graphes et diagrammes de classes), `js/app.js`, `js/atelier.js`, `js/qcm-data.js`
-- `code/Graphes.java` (semaine 1), `code/Semaine2.java` (Welsh-Powell, parcours en largeur et en profondeur) et `code/Dijkstra.java` (semaine 4 : Dijkstra par tableau et par `PriorityQueue`, exercice 9 et contre-exemple du BFS), `code/activite8/` (semaine 3 : `Graphe`, `Sommet`, `Main` ; uniquement les méthodes demandées par l'énoncé : BFS, DFS itératif et récursif, parents BFS et DFS, chemins, composantes connexes) : implémentations Java compilées et exécutées pour vérifier les corrigés
+- `code/Graphes.java` (semaine 1), `code/Semaine2.java` (Welsh-Powell, parcours en largeur et en profondeur) et `code/Cfc.java` (semaine 5 : transposé, test de forte connexité, CFC par Desc ∩ Asc, Kosaraju, graphe réduit), `code/activite10/` (semaine 5 : itinéraires cyclables, `Sommet`, `Arc`, `Graphe`, `Itineraire`, `Dijkstra`, `Main`, `grille.txt`) et `code/Dijkstra.java` (semaine 4 : Dijkstra par tableau et par `PriorityQueue`, exercice 9 et contre-exemple du BFS), `code/activite8/` (semaine 3 : `Graphe`, `Sommet`, `Main` ; uniquement les méthodes demandées par l'énoncé : BFS, DFS itératif et récursif, parents BFS et DFS, chemins, composantes connexes) : implémentations Java compilées et exécutées pour vérifier les corrigés
 
 Pour modifier le contenu : éditer les fichiers de `parts/` puis lancer `python outils/build.py`.
 Les schémas de la fiche de la semaine 3 sont des fragments `parts/figs/f3_*.html` produits par `python outils/gen_fiche_figs.py` (qui écrit aussi leur CSS dans `css/style.css`, entre deux marqueurs `FIGURES FICHE S3`) ; relancer ce script puis `build.py` après toute modification.

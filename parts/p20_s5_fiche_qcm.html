@@ -1,0 +1,82 @@
+
+  <!-- ---------- FICHE ---------- -->
+  <div class="pane fiche toc-auto" data-pane="fiche">
+    <button class="btn ghost printbtn" onclick="window.print()">🖨️ Imprimer</button>
+    <h2 style="margin-top:0">Fiche « À retenir » — Semaine 5</h2>
+
+    <h3>Vocabulaire de la forte connexité</h3>
+    <div class="tw"><table>
+      <tr><th>Notion</th><th>À retenir</th></tr>
+      <tr><td><b>Faible connexité</b></td><td>on <b>ignore</b> l'orientation des arcs : le graphe non orienté sous-jacent est connexe</td></tr>
+      <tr><td><b>Desc(x)</b> / <b>Asc(x)</b></td><td>sommets <b>accessibles depuis</b> x / sommets <b>depuis lesquels</b> x est accessible</td></tr>
+      <tr><td><b>Graphe transposé</b> <sup>t</sup>G</td><td>tous les arcs <b>inversés</b> ; y ascendant de x dans G ⇔ y descendant de x dans <sup>t</sup>G ; construction en <b>O(n + m)</b></td></tr>
+      <tr><td><b>Fortement connectés</b></td><td>chemin de x à y <b>et</b> de y à x ⇔ un <b>circuit</b> passe par x et y ; relation d'<b>équivalence</b></td></tr>
+      <tr><td><b>Graphe fortement connexe</b></td><td>un chemin entre <b>deux sommets quelconques, dans chaque sens</b> ; une seule CFC. Fortement connexe ⇒ faiblement connexe, pas l'inverse</td></tr>
+      <tr><td><b>CFC</b></td><td>classes d'équivalence de la forte connexité : <b>partition</b> en sous-graphes fortement connexes <b>maximaux</b> ; CFC(s) = celle de s</td></tr>
+      <tr><td><b>Graphe réduit</b> G<sub>R</sub></td><td>sommets = CFC ; arc Ci → Cj s'il existe un arc entre elles ; <b>ordre = nombre de CFC</b> ; <b>sans circuit</b></td></tr>
+      <tr><td><b>Source</b> / <b>puits</b></td><td>sans <b>prédécesseur</b> / sans <b>successeur</b> ; un graphe sans circuit a <b>au moins une source et un puits</b> ; donc G<sub>R</sub> aussi</td></tr>
+    </table></div>
+    <div class="box warn"><span class="bt">Connexe ≠ fortement connexe</span>G3 (2→0, 0→1) et G4 sont connexes (faiblement) mais pas fortement connexes. Un graphe <b>sans circuit</b> de n sommets a <b>n</b> CFC (chaque sommet seul).</div>
+
+    <h3>Algorithmes et complexités (listes de successeurs)</h3>
+    <div class="tw"><table>
+      <tr><th>Problème</th><th>Algorithme</th><th class="c">Complexité</th></tr>
+      <tr><td>Desc(s)</td><td>BFS (ou DFS) depuis s</td><td class="c">O(n + m) (matrice : O(n²))</td></tr>
+      <tr><td>Fortement connexe ? (intuitif)</td><td>un BFS depuis <b>chaque</b> sommet</td><td class="c">O(n·(n + m))</td></tr>
+      <tr><td>Fortement connexe ?</td><td>BFS sur G <b>et</b> BFS sur <sup>t</sup>G depuis <b>un même</b> sommet s</td><td class="c"><b>O(n + m)</b></td></tr>
+      <tr><td>CFC(x) (intuitif)</td><td>BFS depuis x puis un BFS depuis chaque descendant</td><td class="c">O(n·(n + m))</td></tr>
+      <tr><td>CFC(x)</td><td><b>Desc(x) ∩ Asc(x)</b> (Asc : BFS sur <sup>t</sup>G)</td><td class="c"><b>O(n + m)</b></td></tr>
+      <tr><td>Toutes les CFC</td><td>relancer CFC(x) pour chaque sommet non classé</td><td class="c">O(n·(n + m)) ; dense : O(n³)</td></tr>
+      <tr><td>Toutes les CFC</td><td><b>Kosaraju</b></td><td class="c"><b>O(n + m)</b></td></tr>
+    </table></div>
+    <div class="box prop"><span class="bt">Pourquoi un seul sommet suffit au test</span>Si tout sommet est atteint depuis s (dans G) et atteint s (BFS sur <sup>t</sup>G), alors pour x, y quelconques : chemin x → s puis s → y. Donc fortement connexe.</div>
+    <h3>Principe de Kosaraju</h3>
+    <ol>
+      <li><b>DFS récursif sur <sup>t</sup>G</b> : noter l'ordre de <b>fin</b> de chaque sommet.</li>
+      <li>Parcourir les sommets dans l'ordre <b>inverse de fin</b> ; pour chaque sommet non classé, un <b>DFS sur G</b> découvre <b>exactement une CFC</b>.</li>
+      <li>Pourquoi : G<sub>R</sub> est sans circuit, donc a un <b>puits</b> ; une exploration depuis un puits ne quitte pas sa CFC ; les puits de G<sub>R</sub> sont les sources de <sup>t</sup>G<sub>R</sub>, et les sommets d'une source se terminent <b>en dernier</b> dans un DFS.</li>
+    </ol>
+    <div class="tw"><table class="mat">
+      <tr><th>Exemple (exercice 10)</th><th>Résultat</th></tr>
+      <tr><td>CFC de G</td><td>{A,B,C}, {D,E,F}, {G}, {H}</td></tr>
+      <tr><td>Graphe réduit</td><td>{A,B,C} → {D,E,F} → {G} et {H}</td></tr>
+      <tr><td>Source / puits</td><td>source : {A,B,C} ; puits : {G}, {H}</td></tr>
+      <tr><td>Ordre de fin (DFS sur <sup>t</sup>G)</td><td>B, C, A, E, F, D, G, H → on traite H, G, D, … dans cet ordre</td></tr>
+    </table></div>
+    <div class="tw"><table class="mat">
+      <tr><th>Exemple (exercice 11)</th><th>Résultat</th></tr>
+      <tr><td>CFC de G</td><td>{0}, {1,2,9}, {3}, {4,6,7}, {5}, {8} (6 CFC)</td></tr>
+      <tr><td>Source / puits</td><td>source : {0} ; puits : {4,6,7}, {5}, {8}</td></tr>
+    </table></div>
+
+    <h3>Activité 10 : itinéraires cyclables</h3>
+    <div class="tw"><table>
+      <tr><th>Notion</th><th>À retenir</th></tr>
+      <tr><td><b>Critère</b></td><td>minimiser le <b>dénivelé positif cumulé</b> D⁺ = Σ max(0, alt<sub>suivant</sub> − alt<sub>courant</sub>) : seules les montées comptent</td></tr>
+      <tr><td><b>Informations nécessaires</b></td><td>coordonnées et <b>altitude de tous les points</b> (profil de la route), sens de parcours ; les <b>deux extrémités ne suffisent pas</b> (route 100 → 150 → 100 m : net 0, D⁺ = 50 m)</td></tr>
+      <tr><td><b>Modèle</b></td><td>sommet = point (coordonnées, altitude) ; <b>arc orienté</b> = tronçon dans un sens (une route = <b>deux arcs</b>) ; itinéraire = suite d'arcs</td></tr>
+      <tr><td><b>Poids</b></td><td>p(u → v) = <b>max(0, alt(v) − alt(u))</b> : poids de sommet → poids d'arcs ; <b>≥ 0</b> donc Dijkstra valide (la différence signée donnerait des poids négatifs)</td></tr>
+      <tr><td><b>Structures</b></td><td>listes de successeurs (graphe peu dense), arcs = objets avec poids, <code>PriorityQueue</code> ; Dijkstra en environ O(n log n) sur une grille de n cases</td></tr>
+      <tr><td><b>Résultat</b></td><td>le plus plat n'est <b>pas</b> le plus court : (3,0) → (3,7) : 7 cases / 45 m contre 15 cases / 16 m</td></tr>
+    </table></div>
+    <div class="box warn"><span class="bt">Pièges classiques</span>
+      <ul>
+        <li>Faible connexité ≠ forte connexité ; un graphe faiblement connexe peut ne pas être fortement connexe.</li>
+        <li>Pour tester la forte connexité, <b>un seul</b> sommet de départ suffit, mais il faut <b>deux</b> BFS (G et <sup>t</sup>G).</li>
+        <li>CFC(x) = Desc(x) <b>∩</b> Asc(x), pas l'union.</li>
+        <li>Le graphe réduit n'a <b>jamais de circuit</b> ; un graphe avec circuit peut n'avoir ni source ni puits.</li>
+        <li>Kosaraju : le premier DFS se fait sur le <b>transposé</b>, le second sur G.</li>
+        <li>D⁺ : pas de poids <b>négatifs</b> (on ne compte pas les descentes) ; l'altitude des extrémités ne donne que le dénivelé <b>net</b>.</li>
+      </ul>
+    </div>
+  </div> <!-- /pane fiche -->
+
+  <!-- ---------- QCM ---------- -->
+  <div class="pane" data-pane="qcm">
+    <h2 style="margin-top:0">QCM — Semaine 5</h2>
+    <p><span data-qcount="s5">66</span> questions sur le chapitre 6 (forte connexité, composantes fortement connexes, graphe réduit, Kosaraju) et l'activité 10 (itinéraires cyclables). Réponds, clique sur <b>Valider</b> pour voir la correction et l'explication. Ta progression est mémorisée dans ce navigateur.</p>
+    <div id="qcm-s5"></div>
+  </div>
+
+  {{PART:s5_pres.html}}
+</section>

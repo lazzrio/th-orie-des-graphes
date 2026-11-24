@@ -1,0 +1,29 @@
+
+<!-- ============ ATELIER ITINÉRAIRES CYCLABLES ============ -->
+<section class="view" id="view-velo">
+  <h1>🚴 Atelier itinéraires cyclables</h1>
+  <p>Activité 10 : chaque case de la grille est un point avec son altitude (en m) ; chaque case est reliée à ses 4 voisines. Clique une case pour le <b>départ</b>, puis une autre pour l'<b>arrivée</b> : l'atelier compare l'itinéraire <b>le plus court</b> (nombre de cases, <span class="lg p1">&nbsp;&nbsp;</span> en bleu) et l'itinéraire de <b>dénivelé positif cumulé minimum</b> (Dijkstra, <span class="lg p2">&nbsp;&nbsp;</span> en orange). Poids d'un arc : max(0, altitude d'arrivée − altitude de départ).</p>
+  <div class="atelier">
+    <div class="panel">
+      <div class="ctl">
+        <label for="vl-grille">Relief</label>
+        <select id="vl-grille"></select>
+        <button class="btn ghost" id="vl-reset">↺ Recommencer</button>
+      </div>
+      <div class="ctl"><label><input type="checkbox" id="vl-dp"> Afficher la distance provisoire de Dijkstra (dénivelé minimal pour atteindre chaque case)</label></div>
+      <div id="vl-grid" style="max-width:560px;margin:0 auto"></div>
+    </div>
+    <div class="panel">
+      <h3>Résultats</h3>
+      <div id="vl-res" aria-live="polite"></div>
+      <div class="box ret"><span class="bt">À observer</span>
+        <ul style="margin:.2em 0 0">
+          <li>Il y a souvent <b>plusieurs</b> plus courts chemins en nombre de cases : l'atelier en montre un seul, au D⁺ variable ; Dijkstra donne toujours le minimum.</li>
+          <li>Le plus plat contourne le relief : il peut être plus long en nombre de cases.</li>
+          <li>Sur la <b>colline</b>, essaie (3,0) → (3,7) : 7 cases et 45 m de montée contre 15 cases et 16 m.</li>
+          <li>Sur la <b>crête avec un col</b>, essaie (0,0) → (0,7) : le plus plat descend jusqu'au col (ligne 4) puis remonte, pour environ 22 m de montée au lieu de plus de 50 m en traversant la crête tout droit.</li>
+          <li>Sur le <b>versant régulier</b>, tous les chemins montants ont le même dénivelé : Dijkstra ne gagne rien.</li>
+        </ul></div>
+    </div>
+  </div>
+</section>

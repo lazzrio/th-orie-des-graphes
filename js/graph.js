@@ -319,7 +319,60 @@
     edges: [["S", "A", { l: "7", w: 7 }], ["S", "C", { l: "8", w: 8 }], ["A", "C", { l: "3", w: 3 }], ["A", "B", { l: "6", w: 6 }], ["B", "C", { l: "4", w: 4 }],
       ["B", "D", { l: "5", w: 5 }], ["C", "D", { l: "3", w: 3 }], ["D", "E", { l: "2", w: 2 }], ["D", "T", { l: "7", w: 7 }], ["E", "T", { l: "3", w: 3 }]] };
 
+  /* semaine 5 : forte connexité (graphes du chapitre 6) */
+  D.cfc10 = { w: 470, h: 215, r: 17, directed: true, alt: "Graphe orienté d'ordre 8 (exercice 10)",
+    nodes: { A: [45, 110], B: [125, 45], C: [125, 175], D: [235, 175], E: [270, 45], F: [350, 110], G: [430, 175], H: [430, 45] },
+    edges: [["A", "B"], ["A", "C"], ["B", "C"], ["B", "E"], ["C", "A"], ["C", "D"], ["D", "E"], ["E", "F"], ["E", "H"], ["F", "E"], ["F", "D"], ["F", "G"]] };
+  D.cfc10t = { w: 470, h: 215, r: 17, directed: true, alt: "Graphe transposé de G (exercice 10)",
+    nodes: D.cfc10.nodes,
+    edges: [["B", "A"], ["C", "A"], ["C", "B"], ["E", "B"], ["A", "C"], ["D", "C"], ["E", "D"], ["F", "E"], ["H", "E"], ["E", "F"], ["D", "F"], ["G", "F"]] };
+  D.cfc10r = { w: 400, h: 190, r: 22, directed: true, alt: "Graphe réduit de G : C1 = {A,B,C}, C2 = {D,E,F}, C3 = {G}, C4 = {H}",
+    nodes: { C1: [55, 95], C2: [190, 95], C3: [330, 40], C4: [330, 150] },
+    edges: [["C1", "C2"], ["C2", "C3"], ["C2", "C4"]] };
+  D.cfc11 = { w: 470, h: 215, r: 16, directed: true, alt: "Graphe orienté d'ordre 10 (exercice 11)",
+    nodes: { "8": [40, 40], "0": [160, 25], "3": [265, 25], "5": [365, 30], "1": [120, 100], "2": [215, 150], "9": [65, 165], "4": [330, 110], "6": [425, 150], "7": [335, 190] },
+    edges: [["0", "8"], ["0", "3"], ["0", "1"], ["1", "8"], ["1", "2"], ["2", "3"], ["2", "4"], ["2", "9"], ["9", "1"], ["3", "5"], ["4", "7"], ["7", "6"], ["6", "4"]] };
+  D.cfc11r = { w: 470, h: 200, r: 21, directed: true, alt: "Graphe réduit de l'exercice 11",
+    nodes: { C1: [45, 105], C2: [175, 105], C6: [175, 25], C3: [310, 55], C5: [425, 55], C4: [310, 160] },
+    edges: [["C1", "C2"], ["C1", "C3"], ["C1", "C6"], ["C2", "C3"], ["C2", "C4"], ["C2", "C6"], ["C3", "C5"]] };
+  D.fcg1 = { w: 260, h: 150, r: 16, directed: true, alt: "G1 : fortement connexe",
+    nodes: { "2": [40, 45], "0": [215, 45], "1": [127, 120] }, edges: [["2", "0"], ["0", "1"], ["1", "2"]] };
+  D.fcg2 = { w: 310, h: 180, r: 16, directed: true, alt: "G2 : fortement connexe",
+    nodes: { "3": [45, 45], "0": [215, 30], "1": [165, 95], "2": [260, 125], "4": [95, 140] },
+    edges: [["3", "0"], ["0", "1"], ["1", "2"], ["2", "3"], ["3", "4"], ["4", "1"]] };
+  D.fcg3 = { w: 260, h: 150, r: 16, directed: true, alt: "G3 : connexe, non fortement connexe",
+    nodes: { "2": [40, 45], "0": [215, 45], "1": [127, 120] }, edges: [["2", "0"], ["0", "1"]] };
+  D.fcg4 = { w: 390, h: 180, r: 16, directed: true, alt: "G4 : connexe, non fortement connexe, 2 CFC",
+    nodes: { "3": [125, 35], "4": [45, 105], "5": [145, 150], "1": [250, 85], "0": [340, 30], "2": [345, 140] },
+    edges: [["3", "4"], ["4", "5"], ["5", "3"], ["1", "3"], ["0", "1"], ["1", "2"], ["2", "0"]] };
+
   var UM = {};
+  UM.cyclConc = { w: 700, h: 330, alt: "Modèle conceptuel du réseau routier cyclable", classes: [
+    { id: "R", name: "ReseauRoutier", x: 20, y: 20, w: 170 },
+    { id: "S", name: "Point", x: 400, y: 20, w: 250, attrs: ["- coordonnées (x, y)", "- altitude"] },
+    { id: "T", name: "Troncon", x: 400, y: 200, w: 250, attrs: ["- distance", "- denivelePositif (dans ce sens)"] },
+    { id: "I", name: "Itineraire", x: 20, y: 200, w: 170 }],
+    rels: [
+      { a: "R", b: "S", da: "agg", db: "arrow", mb: "*" },
+      { a: "R", b: "T", da: "agg", db: "arrow", mb: "*" },
+      { a: "T", b: "S", db: "arrow", mb: "1", label: "départ", pts: [[440, 150]], lx: -26 },
+      { a: "T", b: "S", db: "arrow", mb: "1", label: "arrivée", pts: [[610, 150]], lx: 26 },
+      { a: "I", b: "T", db: "arrow", mb: "*", label: "{ordered}", ly: 12 }]
+  };
+  UM.cyclImpl = { w: 760, h: 420, alt: "Modèle orienté implémentation de l'activité 10", classes: [
+    { id: "G", name: "Graphe", x: 20, y: 15, w: 230, attrs: ["- nbLignes, nbColonnes : int", "- sommets : ArrayList<Sommet>"] },
+    { id: "S", name: "Sommet", x: 20, y: 200, w: 260, attrs: ["- id, ligne, colonne : int", "- altitude : double", "- arcsSortants : ArrayList<Arc>"] },
+    { id: "A", name: "Arc", x: 420, y: 200, w: 300, attrs: ["- distance : double", "- denivelePos : double"] },
+    { id: "I", name: "Itineraire", x: 480, y: 15, w: 200, attrs: ["+ getDenivelePositifCumule()"] },
+    { id: "D", name: "Dijkstra", x: 280, y: 340, w: 380, attrs: ["+ plusCourtChemin(Graphe, Sommet, Sommet, boolean) : Itineraire"] }],
+    rels: [
+      { a: "G", b: "S", da: "comp", db: "arrow", mb: "*" },
+      { a: "S", b: "A", db: "arrow", mb: "*", label: "arcsSortants", ly: -6 },
+      { a: "A", b: "S", db: "arrow", mb: "1", label: "arrivee", pts: [[370, 290]], ly: 14 },
+      { a: "I", b: "A", db: "arrow", mb: "*", label: "{ordered}" },
+      { a: "D", b: "I", dashed: true, db: "arrow", pts: [[700, 380], [700, 80]] },
+      { a: "D", b: "G", dashed: true, db: "arrow", pts: [[260, 400], [260, 130]] }]
+  };
   UM.metroConc = { w: 760, h: 330, alt: "Modèle conceptuel du réseau de métro", classes: [
     { id: "R", name: "ReseauMetro", x: 20, y: 70, w: 150 },
     { id: "S", name: "Station", x: 350, y: 20, w: 130, attrs: ["- nom"] },

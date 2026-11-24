@@ -1,0 +1,227 @@
+
+<!-- ============ SEMAINE 5 ============ -->
+<section class="view" id="view-s5">
+  <div class="weekhead"><h1>Semaine 5</h1><span class="tag">Chapitre 6 · Forte connexité et composantes fortement connexes</span></div>
+  <p style="color:var(--muted);margin-top:0">Graphe transposé, forte connexité, composantes fortement connexes, graphe réduit, sources et puits, principe de Kosaraju ; exercices 10 et 11 ; activité 10 (itinéraires cyclables avec Dijkstra).</p>
+  <div class="tabs" role="tablist">
+    <button data-pane="cours" data-go="s5/cours">📘 Cours</button>
+    <button data-pane="corriges" data-go="s5/corriges">✅ Exercices corrigés</button>
+    <button data-pane="fiche" data-go="s5/fiche">📌 À retenir</button>
+    <button data-pane="qcm" data-go="s5/qcm">🎯 QCM</button>
+    <button data-pane="pres" data-go="s5/pres">🖥️ Présentations</button>
+  </div>
+
+  <!-- ---------- COURS ---------- -->
+  <div class="pane" data-pane="cours">
+    <div class="chnav">
+      <button data-chap="1" data-go="s5/cours/1">Chap. 6 · Forte connexité</button>
+      <button data-chap="2" data-go="s5/cours/2">Activité 10 · Itinéraires cyclables</button>
+    </div>
+
+    <!-- ===== CHAPITRE 6 ===== -->
+    <article class="chap" data-chap="1">
+      <h2 style="margin-top:0">Chapitre 6 — Forte connexité et composantes fortement connexes</h2>
+      <p><b>Objectifs :</b> comprendre la différence entre connexité et forte connexité dans un graphe orienté ; savoir tester la forte connexité et trouver les composantes fortement connexes.</p>
+
+      <h2>I. Définitions</h2>
+      <h3>1. Rappel : faible connexité</h3>
+      <div class="box def"><span class="bt">Faible connexité</span>La faible connexité <b>ne tient pas compte de l'orientation</b> des arcs. Un graphe orienté est <b>faiblement connexe</b> si le graphe non orienté sous-jacent (obtenu en remplaçant les arcs par des arêtes) est connexe.</div>
+
+      <h3>2. Rappel : accessibilité dans un graphe orienté</h3>
+      <div class="box def"><span class="bt">Accessibilité, ascendants, descendants</span>
+        Soit G = (S, A) un graphe orienté. Un sommet v est <b>accessible</b> (atteignable) depuis u s'il existe un <b>chemin de u à v</b>. On dit alors que u est un <b>ascendant</b> de v et que v est un <b>descendant</b> de u.
+        <ul style="margin:.3em 0 0">
+          <li><b>Desc(x)</b> : ensemble des descendants de x (sommets accessibles depuis x).</li>
+          <li><b>Asc(x)</b> : ensemble des ascendants de x (sommets depuis lesquels x est accessible).</li>
+        </ul>
+      </div>
+
+      <h3>3. Graphe transposé</h3>
+      <div class="box def"><span class="bt">Graphe transposé</span>Le <b>graphe transposé</b> <sup>t</sup>G d'un graphe orienté G est le graphe obtenu en <b>inversant tous les arcs</b> de G. Pour deux sommets x et y :
+        <div style="text-align:center;margin:.4em 0"><b>y est un ascendant de x dans G ⇔ y est un descendant de x dans <sup>t</sup>G.</b></div></div>
+      <figure class="fig" style="max-width:480px"><div data-graph="cfc10"></div><figcaption>G (exercice 10)</figcaption></figure>
+      <figure class="fig" style="max-width:480px"><div data-graph="cfc10t"></div><figcaption><sup>t</sup>G : tous les arcs sont inversés</figcaption></figure>
+      <div class="box prop"><span class="bt">À quoi sert le transposé ?</span>Un parcours (BFS ou DFS) sur <sup>t</sup>G à partir de x donne <b>Asc(x)</b> : on trouve les <b>ascendants</b> avec le même algorithme que les descendants. Le construire coûte <b>O(n + m)</b> en listes de successeurs.</div>
+      <p>👉 Exercice 10 (construire le transposé) : onglet <a data-go="s5/corriges" href="#s5/corriges">Exercices corrigés</a>.</p>
+
+      <h3>4. Forte connexité</h3>
+      <div class="box def"><span class="bt">Définitions</span>
+        <ul style="margin:.2em 0 0">
+          <li>Deux sommets x et y sont <b>fortement connectés</b> s'il existe un <b>chemin de x à y et un chemin de y à x</b>.</li>
+          <li>x et y sont fortement connectés <b>si et seulement s'il existe un circuit passant par x et y</b>.</li>
+          <li>La forte connexité est une <b>relation d'équivalence</b> : réflexive, symétrique, transitive.</li>
+          <li>Un graphe est <b>fortement connexe</b> si quels que soient deux sommets, il existe un chemin de l'un à l'autre (tous les sommets sont fortement connectés deux à deux).</li>
+        </ul></div>
+      <div class="figs">
+        <figure class="fig"><div data-graph="fcg1"></div><figcaption>G1 : fortement connexe (circuit 0→1→2→0)</figcaption></figure>
+        <figure class="fig"><div data-graph="fcg2"></div><figcaption>G2 : fortement connexe</figcaption></figure>
+        <figure class="fig"><div data-graph="fcg3" data-colors="2:0,0:1,1:2"></div><figcaption>G3 : connexe, <b>pas</b> fortement connexe (on ne peut pas revenir de 1) ; 3 CFC</figcaption></figure>
+        <figure class="fig"><div data-graph="fcg4" data-colors="0:0,1:0,2:0,3:1,4:1,5:1"></div><figcaption>G4 : connexe, <b>pas</b> fortement connexe ; 2 CFC {0,1,2} et {3,4,5}</figcaption></figure>
+      </div>
+      <div class="box warn"><span class="bt">Connexe ≠ fortement connexe</span>Un graphe orienté peut être (faiblement) connexe sans être fortement connexe : G3 et G4. Fortement connexe ⇒ faiblement connexe, mais pas l'inverse.</div>
+
+      <h3>5. Composantes fortement connexes (CFC)</h3>
+      <div class="box def"><span class="bt">CFC</span>Les <b>composantes fortement connexes</b> de G = (S, A) sont les <b>classes d'équivalence</b> de la relation de forte connexité. Elles forment une <b>partition</b> de G en sous-graphes fortement connexes <b>maximaux</b>. Un graphe fortement connexe possède <b>une seule</b> CFC. On note <b>CFC(s)</b> la composante à laquelle appartient le sommet s.</div>
+
+      <h3>6. Graphe réduit</h3>
+      <div class="box def"><span class="bt">Graphe réduit G<sub>R</sub></span>Les sommets de G<sub>R</sub> sont les <b>CFC de G</b> ; il y a un arc de C<sub>i</sub> vers C<sub>j</sub> s'il existe <b>au moins un arc</b> d'un sommet de C<sub>i</sub> vers un sommet de C<sub>j</sub>.</div>
+      <figure class="fig" style="max-width:480px"><div data-graph="cfc10" data-colors="A:0,B:0,C:0,D:1,E:1,F:1,G:2,H:3"></div><figcaption>G : 4 CFC {A,B,C}, {D,E,F}, {G}, {H} (couleurs)</figcaption></figure>
+      <figure class="fig" style="max-width:420px"><div data-graph="cfc10r"></div><figcaption>Graphe réduit : C1 = {A,B,C}, C2 = {D,E,F}, C3 = {G}, C4 = {H}</figcaption></figure>
+      <div class="box ex"><span class="bt">Deux questions du cours</span>
+        <ul style="margin:.2em 0 0">
+          <li><b>À quoi correspond l'ordre du graphe réduit ?</b> Au <b>nombre de composantes fortement connexes</b> de G (ici 4).</li>
+          <li><b>Un graphe réduit peut-il posséder un circuit ?</b> <b>Non.</b> Si C<sub>i</sub> et C<sub>j</sub> (i ≠ j) étaient sur un même circuit de G<sub>R</sub>, on pourrait aller de tout sommet de C<sub>i</sub> à tout sommet de C<sub>j</sub> et revenir : tous ces sommets seraient fortement connectés, donc dans une <b>même</b> CFC. Contradiction avec la maximalité des CFC. Un graphe réduit est donc un <b>graphe sans circuit</b>.</li>
+        </ul></div>
+
+      <h3>7. Sources et puits</h3>
+      <div class="box def"><span class="bt">Définitions</span>Une <b>source</b> est un sommet <b>sans prédécesseur</b> (sans arc entrant). Un <b>puits</b> est un sommet <b>sans successeur</b> (sans arc sortant). Un graphe quelconque peut avoir 0 ou plusieurs sources et 0 ou plusieurs puits. Dans G<sub>R</sub> ci-dessus : source C1 ; puits C3 et C4.</div>
+      <div class="box ex"><span class="bt">Un graphe sans circuit possède-t-il forcément une source ? un puits ?</span>
+        <b>Oui, les deux.</b> Partons d'un sommet quelconque et remontons de prédécesseur en prédécesseur. Si on n'arrivait jamais sur un sommet sans prédécesseur, on finirait (le graphe est fini) par repasser deux fois par le même sommet, c'est-à-dire par fermer un <b>circuit</b> : impossible. On s'arrête donc sur une <b>source</b>. Même raisonnement en descendant de successeur en successeur : on s'arrête sur un <b>puits</b>.
+        <br>Conséquence : <b>tout graphe réduit possède au moins une CFC source et au moins une CFC puits.</b></div>
+      <p>👉 Exercice 11 (graphe réduit, CFC sources et puits) : onglet <a data-go="s5/corriges" href="#s5/corriges">Exercices corrigés</a>.</p>
+
+      <h2>II. Tester la forte connexité</h2>
+      <h3>1. Un algorithme « intuitif »</h3>
+      <p>G est fortement connexe ⇔ <b>chaque sommet possède tous les autres sommets comme descendants</b> : ∀ s, Desc(s) = S.</p>
+      <div class="box prop"><span class="bt">Trouver tous les descendants d'un sommet</span>
+        <ul style="margin:.2em 0 0">
+          <li><b>Algorithmes :</b> parcours en largeur (<b>BFS</b>) ou en profondeur (<b>DFS</b>, itératif ou récursif) ; l'ensemble des sommets découverts est Desc(s).</li>
+          <li><b>Complexité :</b> <b>O(n²)</b> avec une matrice d'adjacence ; <b>O(n + m)</b> avec des listes de successeurs.</li>
+        </ul></div>
+      <div class="box def"><span class="bt">Algorithme intuitif</span>Pour chaque sommet s : lancer un BFS depuis s ; si Desc(s) ≠ S, le graphe n'est <b>pas</b> fortement connexe (STOP). Si tous les parcours ont découvert tous les sommets, il l'est.</div>
+      <p><b>Complexité (listes de successeurs) :</b> n parcours de coût O(n + m) chacun : <b>O(n·(n + m))</b> (avec une matrice : O(n³)).</p>
+
+      <h3>2. Utiliser le graphe transposé</h3>
+      <div class="box prop"><span class="bt">Propriété</span>Soit s un sommet quelconque. Si un BFS sur G <b>et</b> un BFS sur <sup>t</sup>G à partir de s découvrent <b>tous les sommets</b>, alors G est fortement connexe.</div>
+      <div class="box ex"><span class="bt">Démonstration</span>
+        <ol style="margin:.2em 0 0">
+          <li>Pour tout sommet u, il existe un chemin dans G de s à u. (1)</li>
+          <li>Pour tout sommet u, il existe un chemin dans <sup>t</sup>G de s à u, donc un chemin dans G de <b>u à s</b>. (2)</li>
+          <li>Soient x et y deux sommets quelconques. D'après (2), il existe un chemin de x à <b>s</b> ; d'après (1), un chemin de <b>s</b> à y. Leur concaténation est un chemin de x à y qui passe par s.</li>
+          <li>Donc pour tous x, y il existe un chemin de x à y : G est <b>fortement connexe</b>.</li>
+        </ol></div>
+      <div class="box def"><span class="bt">Algorithme basé sur le transposé</span>
+        <ol style="margin:.2em 0 0">
+          <li>Choisir un sommet s quelconque, lancer un BFS sur G depuis s. S'il ne découvre pas tous les sommets : <b>non fortement connexe</b>.</li>
+          <li>Sinon, construire <sup>t</sup>G et lancer un BFS sur <sup>t</sup>G depuis s. S'il ne découvre pas tous les sommets : non fortement connexe. Sinon : <b>fortement connexe</b>.</li>
+        </ol></div>
+      <p><b>Complexité (listes de successeurs) :</b> BFS sur G O(n + m) + construction de <sup>t</sup>G O(n + m) + BFS sur <sup>t</sup>G O(n + m) = <b>O(n + m)</b>. Avec une matrice d'adjacence : O(n²). On passe de n parcours à <b>deux</b>.</p>
+
+      <h2>III. Rechercher les composantes fortement connexes</h2>
+      <div class="box prop"><span class="bt">Propriété de base</span>Un sommet y appartient à la CFC de x <b>si et seulement si</b> y est un descendant de x <b>et</b> x est un descendant de y.</div>
+      <h3>A. La composante fortement connexe d'un sommet x</h3>
+      <h4>1. Une idée intuitive mais peu efficace</h4>
+      <p>BFS sur G depuis x pour obtenir Desc(x) ; puis, <b>pour chaque descendant y</b> de x, un BFS depuis y : si x est un descendant de y, alors y est dans CFC(x). <b>Complexité (listes) : O(n·(n + m))</b> : jusqu'à n parcours.</p>
+      <h4>2. Avec le graphe transposé</h4>
+      <div class="box def"><span class="bt">CFC(x) = Desc(x) ∩ Asc(x)</span>
+        <ul style="margin:.2em 0 0">
+          <li>y est dans CFC(x) ⇔ y est un descendant <b>et</b> un ascendant de x.</li>
+          <li>y est un ascendant de x dans G ⇔ y est un descendant de x dans <sup>t</sup>G.</li>
+          <li>Donc : BFS sur G depuis x (→ Desc(x)), BFS sur <sup>t</sup>G depuis x (→ Asc(x)), puis <b>intersection</b>.</li>
+        </ul></div>
+      <p><b>Complexité (listes) : O(n + m)</b> (deux parcours, un transposé, une intersection en O(n)).</p>
+
+      <h3>B. Toutes les composantes fortement connexes</h3>
+      <h4>1. Relancer l'algorithme précédent</h4>
+      <p>Relancer successivement l'algorithme « Desc ∩ Asc » à partir d'un sommet pas encore classé : il peut y avoir jusqu'à <b>n</b> CFC (cas où chaque sommet est seul), donc <b>O(n·(n + m))</b> avec des listes. Dans un <b>graphe dense</b> (m de l'ordre de n²) : <b>O(n³)</b> (avec l'algorithme intuitif de départ : O(n²·(n + m)), soit O(n⁴)).</p>
+      <h4>2. L'algorithme de Kosaraju (principe)</h4>
+      <p>Seul le principe est étudié. Il repose sur les propriétés du <b>graphe réduit</b> :</p>
+      <ul>
+        <li>G<sub>R</sub> est <b>sans circuit</b> : il possède <b>au moins un puits</b>.</li>
+        <li>Une exploration lancée depuis un sommet <b>d'un puits</b> ne sort pas du puits : elle ne découvre que les sommets de <b>la même CFC</b>.</li>
+        <li>Si on retire un puits de G<sub>R</sub>, le sous-graphe réduit restant a encore un puits : on relance une exploration depuis un sommet d'un nouveau puits, etc.</li>
+      </ul>
+      <div class="box prop"><span class="bt">Comment trouver un sommet appartenant à un puits ?</span>
+        <ul style="margin:.2em 0 0">
+          <li>Les <b>puits</b> de G<sub>R</sub> sont les <b>sources</b> de <sup>t</sup>G<sub>R</sub> (le transposé du graphe réduit).</li>
+          <li>Dans un <b>DFS récursif</b>, un sommet est <b>terminé</b> quand tous ses successeurs l'ont été ; les sommets d'une source sont donc terminés <b>en dernier</b>.</li>
+          <li>→ Un <b>DFS récursif sur <sup>t</sup>G</b> (ordre de fin de traitement) identifie des sommets de G qui sont dans des <b>puits de G<sub>R</sub></b>.</li>
+        </ul></div>
+      <div class="box ret"><span class="bt">Kosaraju en résumé</span>
+        <ol style="margin:.2em 0 0">
+          <li>DFS récursif sur <sup>t</sup>G, en notant l'<b>ordre de fin</b> de chaque sommet.</li>
+          <li>Prendre les sommets dans l'ordre <b>inverse de fin</b> ; à partir de chaque sommet encore non classé, un DFS sur <b>G</b> découvre <b>exactement une CFC</b>.</li>
+        </ol>
+        Avec des listes de successeurs : <b>O(n + m)</b> pour <b>toutes</b> les CFC.</div>
+      <p>Le code Java (transposé, test de forte connexité, CFC par Desc ∩ Asc, Kosaraju) est dans <code>code/Cfc.java</code>, compilé et exécuté sur les graphes du chapitre. À tester dans l'<a data-go="cfc" href="#cfc">atelier forte connexité</a>.</p>
+
+      <h2>IV. Enjeux et problématiques</h2>
+      <ul>
+        <li><b>Aménagement du territoire</b> : vérifier la continuité du territoire (pas d'îlots non reliés) ; améliorer la <b>robustesse</b> des réseaux (effet de la coupure d'un pont, d'une route : risque de déconnexion ?) ; garantir l'accessibilité des services essentiels (hôpitaux, gares, centres logistiques) ; planifier de nouvelles infrastructures.</li>
+        <li><b>Transports</b> (aérien, ferroviaire, transports en commun) : la forte connexité permet de vérifier qu'un <b>aller-retour</b> est possible entre les différentes zones du réseau.</li>
+        <li><b>Réseaux sociaux orientés</b> (abonnements) : les CFC sont des groupes d'utilisateurs qui peuvent tous se rejoindre mutuellement par une chaîne d'abonnements.</li>
+      </ul>
+      <div class="box ret"><span class="bt">Bilan</span>
+        <ul style="margin:.2em 0 0">
+          <li>Faible connexité : on ignore l'orientation ; <b>forte connexité</b> : un chemin dans chaque sens entre tous les sommets.</li>
+          <li>Test de forte connexité en <b>O(n + m)</b> : un BFS sur G et un BFS sur <sup>t</sup>G depuis le même sommet.</li>
+          <li><b>CFC(x) = Desc(x) ∩ Asc(x)</b> ; toutes les CFC en <b>O(n + m)</b> avec Kosaraju.</li>
+          <li>Le <b>graphe réduit</b> est <b>sans circuit</b> : il a au moins une source et un puits.</li>
+        </ul></div>
+    </article>
+
+    <!-- ===== ACTIVITÉ 10 ===== -->
+    <article class="chap" data-chap="2">
+      <h2 style="margin-top:0">Activité 10 — Recherche d'itinéraires cyclables</h2>
+      <p><b>Énoncé :</b> écrire un programme de recherche d'itinéraires pour cyclistes qui <b>minimise le dénivelé positif cumulé</b> (la somme de toutes les montées rencontrées). Objectifs : réfléchir à la modélisation d'un réseau routier ; implémenter et tester l'algorithme de Dijkstra. Activité en binôme, compte rendu et programme à déposer sur Boostcamp.</p>
+
+      <h3>1. Le problème, en une phrase</h3>
+      <div class="box def"><span class="bt">Dénivelé positif cumulé</span>Pour un itinéraire passant par les points p<sub>0</sub>, p<sub>1</sub>, …, p<sub>k</sub> :
+        <div style="text-align:center;margin:.4em 0"><b>D⁺ = Σ max(0, alt(p<sub>i+1</sub>) − alt(p<sub>i</sub>))</b></div>
+        Seules les <b>montées</b> comptent ; une descente compte 0.</div>
+      <div class="box warn"><span class="bt">Pourquoi l'altitude du départ et de l'arrivée ne suffit pas</span>Une route qui monte de 100 m à 150 m puis redescend à 100 m a le même départ et la même arrivée à 100 m : la différence d'altitude est 0, mais le cycliste a <b>50 m de montée</b>. Il faut connaître l'altitude de <b>tous les points intermédiaires</b> de la route.</div>
+
+      <h3>2. De la route au graphe</h3>
+      <ul>
+        <li><b>Sommets</b> : les points géographiques (intersections, extrémités, points intermédiaires du profil), avec leurs <b>coordonnées</b> et leur <b>altitude</b>.</li>
+        <li><b>Arcs</b> : les tronçons de route, <b>orientés</b>. Une route est utilisable dans les deux sens, mais la montée dépend du sens : on crée <b>deux arcs</b> de poids différents.</li>
+        <li><b>Poids d'un arc</b> p(u → v) = max(0, alt(v) − alt(u)) : un poids de sommet (altitude) est transformé en poids d'arcs (cf. chapitre 5). Il est <b>positif ou nul</b> : Dijkstra est applicable. Prendre la différence signée donnerait des poids négatifs et faux le résultat de Dijkstra.</li>
+        <li><b>Problème à résoudre</b> : plus court chemin au sens de ces poids, entre deux points choisis → <b>Dijkstra</b>.</li>
+      </ul>
+      <figure class="fig" style="max-width:700px"><div data-uml="cyclConc"></div><figcaption>Modèle conceptuel simplifié</figcaption></figure>
+
+      <h3>3. Jeu de données : une grille</h3>
+      <p>Pour tester, le territoire est une <b>grille</b> : chaque case est un point (un sommet), reliée à ses 4 voisines (haut, bas, gauche, droite). Chaque case a une altitude.</p>
+      <figure class="fig" style="max-width:760px"><div data-uml="cyclImpl"></div><figcaption>Modèle orienté implémentation : listes de successeurs (chaque sommet connaît ses arcs sortants)</figcaption></figure>
+      <div class="box prop"><span class="bt">Choix de structures</span>Graphe peu dense (au plus 4 arcs par sommet) : <b>listes de successeurs</b> (une matrice n × n serait presque vide). Les arcs sont des <b>objets</b> qui portent leur poids. Dijkstra avec une <code>PriorityQueue</code> : environ <b>O(n log n)</b> pour une grille de n cases.</div>
+
+      <h3>4. Le programme</h3>
+      <p>Code complet et testé dans <code>code/activite10/</code> (classes <code>Sommet</code>, <code>Arc</code>, <code>Graphe</code>, <code>Itineraire</code>, <code>Dijkstra</code>, <code>Main</code> et le fichier <code>grille.txt</code>). Le cœur :</p>
+      <pre class="code"><code>// Arc.java : le poids est la montée dans ce sens, jamais négative
+this.denivelePos = Math.max(0, arrivee.getAltitude() - depart.getAltitude());
+
+// Dijkstra.java : boucle principale (file de priorité, entrées périmées ignorées)
+while (!file.isEmpty()) {
+    Sommet u = file.poll().sommet;
+    if (marque[u.getId()]) continue;      // entrée périmée
+    marque[u.getId()] = true;
+    if (u == arrivee) break;              // arrêt dès que l'arrivée est marquée
+    for (Arc a : u.getArcsSortants()) {
+        Sommet v = a.getArrivee();
+        double poids = critereDenivele ? a.getDenivelePos() : a.getDistance();
+        if (!marque[v.getId()] &amp;&amp; dp[u.getId()] + poids &lt; dp[v.getId()]) {
+            dp[v.getId()] = dp[u.getId()] + poids;
+            arcParent[v.getId()] = a;
+            file.add(new Etat(v, dp[v.getId()]));
+        }
+    }
+}</code></pre>
+      <p>Le même code, avec un poids de 1 par arc (<code>critereDenivele = false</code>), donne l'itinéraire <b>le plus court en nombre de cases</b> (équivalent d'un BFS), pour comparer.</p>
+
+      <h3>5. Tests : le plus court n'est pas le plus plat</h3>
+      <div class="tw"><table>
+        <tr><th>Trajet (ligne, colonne)</th><th>Plus court (cases)</th><th>Dénivelé minimum (Dijkstra)</th></tr>
+        <tr><td>(0,0) → (7,7)</td><td>14 cases, D⁺ = 50 m</td><td>14 cases, D⁺ = <b>13 m</b></td></tr>
+        <tr><td>(3,0) → (3,7)</td><td>7 cases, D⁺ = 45 m</td><td>15 cases, D⁺ = <b>16 m</b></td></tr>
+        <tr><td>(0,0) → (4,4) (sommet de la colline)</td><td>8 cases, D⁺ = 50 m</td><td>8 cases, D⁺ = <b>48 m</b></td></tr>
+        <tr><td>(6,6) → (0,0)</td><td>12 cases, D⁺ = 42 m</td><td>14 cases, D⁺ = <b>9 m</b></td></tr>
+      </table></div>
+      <p style="color:var(--muted)">Le « plus court en cases » n'est pas unique (plusieurs chemins de même longueur) : le tableau donne celui renvoyé par le programme ; son D⁺ dépend du chemin choisi (par exemple de (0,0) à (7,7), des chemins de 14 cases ont de 13 m à plus de 50 m de montée). Seul <b>Dijkstra</b> garantit le minimum.</p>
+      <ul>
+        <li>Dijkstra <b>contourne la colline</b> : l'itinéraire est parfois plus long en distance (15 cases au lieu de 7) mais bien plus plat (16 m de montée au lieu de 45).</li>
+        <li>De (3,0) à (3,7), la différence d'altitude entre départ et arrivée n'est que de 5 m, mais le meilleur itinéraire cumule 16 m de montée : la différence <b>départ/arrivée ne suffit pas</b>.</li>
+        <li>Quand l'arrivée est en haut de la colline (4,4), il faut bien monter : le minimum (48 m) est proche de la différence d'altitude (47 m).</li>
+      </ul>
+      <p>👉 Compte rendu complet (étapes 1 à 5) : onglet <a data-go="s5/corriges" href="#s5/corriges">Exercices corrigés</a>. À essayer dans l'<a data-go="velo" href="#velo">atelier itinéraires cyclables</a>.</p>
+    </article>
+  </div> <!-- /pane cours -->

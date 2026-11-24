@@ -156,6 +156,7 @@
   initQcm("s2");
   initQcm("s3");
   initQcm("s4");
+  initQcm("s5");
 
   /* ---------- diaporamas : agrandir une diapositive ---------- */
   var lb = document.createElement("div");

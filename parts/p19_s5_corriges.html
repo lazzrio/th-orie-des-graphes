@@ -1,0 +1,194 @@
+
+  <!-- ---------- CORRIGÉS ---------- -->
+  <div class="pane" data-pane="corriges">
+    <div class="box"><span class="bt">Comment s'en servir</span>Cherche d'abord seul : chaque corrigé est replié. Les algorithmes du chapitre 6 sont codés dans <code>code/Cfc.java</code> et l'activité 10 dans <code>code/activite10/</code> : programmes compilés et exécutés, les résultats ci-dessous sont les sorties réelles (vérifiées par un calcul indépendant pour Dijkstra).</div>
+    <div class="cxbar"><button data-cx="open">Tout ouvrir</button><button data-cx="close">Tout fermer</button><button class="printbtn" onclick="window.print()">🖨️ Imprimer</button></div>
+
+    <!-- ===== QUESTIONS DU COURS ===== -->
+    <details class="cx"><summary>Questions du cours (chapitre 6) <span class="tag">Chap. 6</span></summary><div class="cxb">
+      <span class="qn"><b class="num">1</b>À quoi correspond l'ordre du graphe réduit ?</span>
+      <div class="sol">Les sommets de G<sub>R</sub> sont les composantes fortement connexes de G : l'ordre de G<sub>R</sub> est le <b>nombre de CFC</b> de G. Exemple : le graphe de l'exercice 10 a 4 CFC, son graphe réduit est d'ordre 4 ; G fortement connexe ⇔ G<sub>R</sub> d'ordre 1.</div>
+      <span class="qn"><b class="num">2</b>Un graphe réduit peut-il posséder un circuit ? Justifiez.</span>
+      <div class="sol"><b>Non.</b> Supposons un circuit dans G<sub>R</sub> passant par C<sub>i</sub> ≠ C<sub>j</sub>. Alors depuis n'importe quel sommet de C<sub>i</sub> on peut atteindre n'importe quel sommet de C<sub>j</sub> (on circule dans C<sub>i</sub>, on suit le circuit, on circule dans C<sub>j</sub>) et réciproquement : tous ces sommets sont fortement connectés, donc dans <b>la même</b> composante, ce qui contredit que C<sub>i</sub> et C<sub>j</sub> soient deux classes d'équivalence distinctes (les CFC sont maximales). Un graphe réduit est donc <b>sans circuit</b>.</div>
+      <span class="qn"><b class="num">3</b>Un graphe sans circuit possède-t-il forcément au moins une source ? au moins un puits ? Justifiez.</span>
+      <div class="sol"><b>Oui pour les deux.</b> Partons d'un sommet quelconque et remontons les arcs en sens inverse, de prédécesseur en prédécesseur. Si à chaque étape il y avait un prédécesseur, comme le graphe est fini on repasserait par un sommet déjà visité : on aurait fermé un <b>circuit</b>, impossible. On finit donc par un sommet <b>sans prédécesseur</b> : une <b>source</b>. En suivant les arcs dans le bon sens, on obtient de même un <b>puits</b>. (Un graphe avec circuit peut n'avoir ni source ni puits : G1 de la page 5, un circuit seul.) En particulier, tout graphe réduit a au moins une CFC source et une CFC puits.</div>
+      <span class="qn"><b class="num">4</b>Citez des algorithmes permettant de trouver tous les descendants d'un sommet. Rappelez leur complexité (matrice d'adjacence, listes de successeurs).</span>
+      <div class="sol">Le <b>parcours en largeur (BFS)</b> et le <b>parcours en profondeur (DFS)</b> (itératif avec une pile ou récursif) : les sommets découverts forment Desc(s). Complexité : <b>O(n²)</b> avec une matrice d'adjacence (on parcourt une ligne de n cases par sommet) ; <b>O(n + m)</b> avec des listes de successeurs (chaque sommet et chaque arc sont traités une fois).</div>
+      <span class="qn"><b class="num">5</b>Complexité de l'algorithme « intuitif » de test de forte connexité (listes de successeurs) ?</span>
+      <div class="sol">Un BFS par sommet, soit <b>n</b> parcours de coût <b>O(n + m)</b> : <b>O(n·(n + m))</b> (O(n³) avec une matrice d'adjacence). Dans un graphe dense (m ≈ n²) : O(n³) même avec des listes.</div>
+      <span class="qn"><b class="num">6</b>Que conclure si les deux BFS, sur G et sur <sup>t</sup>G, à partir de s découvrent tous les sommets ? Compléter la démonstration.</span>
+      <div class="sol">G est <b>fortement connexe</b>. Démonstration : (1) tout sommet u est atteignable depuis s dans G ; (2) tout sommet u est atteignable depuis s dans <sup>t</sup>G, donc <b>s est atteignable depuis u dans G</b>. Pour deux sommets quelconques x et y : d'après (2) il existe un chemin de x à <b>s</b> ; d'après (1) il existe un chemin de <b>s</b> à y. Leur concaténation est un chemin de <b>x</b> à <b>y</b> qui passe par s. Donc quels que soient x et y il existe un chemin de x à y : le graphe est <b>fortement connexe</b>.</div>
+      <span class="qn"><b class="num">7</b>Complexité de l'algorithme basé sur le graphe transposé (listes de successeurs) ?</span>
+      <div class="sol">Un BFS sur G (O(n + m)), la construction de <sup>t</sup>G (O(n + m)) et un BFS sur <sup>t</sup>G (O(n + m)) : <b>O(n + m)</b>, contre O(n·(n + m)) pour l'algorithme intuitif. (Avec une matrice : O(n²).)</div>
+      <span class="qn"><b class="num">8</b>Complexité de l'algorithme « intuitif » pour trouver la CFC d'un sommet x ?</span>
+      <div class="sol">Un BFS depuis x pour Desc(x), puis, pour <b>chaque descendant</b> y (jusqu'à n), un BFS depuis y pour savoir si x en est un descendant : jusqu'à n + 1 parcours de coût O(n + m), soit <b>O(n·(n + m))</b>.</div>
+      <span class="qn"><b class="num">9</b>Complexité de l'algorithme CFC(x) = Desc(x) ∩ Asc(x) ?</span>
+      <div class="sol">Un BFS sur G, la construction de <sup>t</sup>G, un BFS sur <sup>t</sup>G et une intersection en O(n) : <b>O(n + m)</b>.</div>
+      <span class="qn"><b class="num">10</b>Complexité si on relance successivement cet algorithme pour trouver toutes les CFC ? Et dans un graphe dense ?</span>
+      <div class="sol">Dans le pire cas il y a <b>n CFC</b> (chaque sommet est seul), donc n lancements de coût O(n + m) : <b>O(n·(n + m))</b>. Dans un <b>graphe dense</b> (m de l'ordre de n²) : <b>O(n³)</b>. (Si on relançait l'algorithme intuitif de la question 8 : O(n²·(n + m)), soit O(n⁴).) L'algorithme de <b>Kosaraju</b> fait la même chose en <b>O(n + m)</b>.</div>
+    </div></details>
+
+    <!-- ===== EXERCICE 10 ===== -->
+    <details class="cx" open><summary>Exercice 10 — Construire le graphe transposé <span class="tag">Chap. 6</span></summary><div class="cxb">
+      <figure class="fig" style="max-width:480px;margin:6px auto"><div data-graph="cfc10"></div><figcaption>G d'ordre 8. Listes de successeurs : A : B, C · B : C, E · C : A, D · D : E · E : F, H · F : E, D, G · (G et H : aucun successeur, absents du tableau de l'énoncé)</figcaption></figure>
+      <span class="qn"><b class="num">1</b>Écrire un algorithme construisant le graphe transposé d'un graphe représenté par listes de successeurs.</span>
+      <div class="sol">
+        <pre class="code"><code>transposé(G) :
+    créer tG avec les mêmes sommets et des listes de successeurs vides
+    pour chaque sommet u de G :
+        pour chaque successeur v de u :
+            ajouter u à la liste des successeurs de v dans tG     // l'arc u → v devient v → u
+    retourner tG</code></pre>
+        Chaque sommet et chaque arc est traité une fois : <b>O(n + m)</b>. En Java (<code>code/Cfc.java</code>) :
+        <pre class="code"><code>static ArrayList&lt;ArrayList&lt;Integer&gt;&gt; transpose(ArrayList&lt;ArrayList&lt;Integer&gt;&gt; g) {
+    int n = g.size();
+    ArrayList&lt;ArrayList&lt;Integer&gt;&gt; t = new ArrayList&lt;ArrayList&lt;Integer&gt;&gt;();
+    for (int i = 0; i &lt; n; i++) t.add(new ArrayList&lt;Integer&gt;());
+    for (int u = 0; u &lt; n; u++)
+        for (int v : g.get(u)) t.get(v).add(u);      // arc u -&gt; v dans G devient v -&gt; u dans tG
+    return t;
+}</code></pre></div>
+      <span class="qn"><b class="num">2</b>Appliquer l'algorithme au graphe G d'ordre 8.</span>
+      <div class="sol">
+        <div class="tw"><table>
+          <tr><th>Sommet</th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th><th>F</th><th>G</th><th>H</th></tr>
+          <tr><th>Successeurs dans G</th><td>B, C</td><td>C, E</td><td>A, D</td><td>E</td><td>F, H</td><td>E, D, G</td><td>—</td><td>—</td></tr>
+          <tr><th>Successeurs dans <sup>t</sup>G</th><td class="one">C</td><td class="one">A</td><td class="one">A, B</td><td class="one">C, F</td><td class="one">B, D, F</td><td class="one">E</td><td class="one">F</td><td class="one">E</td></tr>
+        </table></div>
+        On parcourt les sommets dans l'ordre : A donne B ← A et C ← A ; B donne C ← B et E ← B ; C donne A ← C et D ← C ; D donne E ← D ; E donne F ← E et H ← E ; F donne E ← F, D ← F, G ← F. On retrouve que la somme des longueurs des listes est la même dans G et dans <sup>t</sup>G (12 arcs).</div>
+      <span class="qn"><b class="num">3</b>Dessiner G et son transposé pour vérifier.</span>
+      <div class="sol"><figure class="fig" style="max-width:480px;margin:0 auto"><div data-graph="cfc10t"></div><figcaption><sup>t</sup>G : tous les arcs de G sont inversés</figcaption></figure>
+        Vérification : A→B dans G devient B→A ; la paire A⇄C (arcs A→C et C→A) et la paire E⇄F restent des paires d'arcs opposés ; G et H, puits dans G, deviennent des <b>sources</b> dans <sup>t</sup>G (ils n'ont plus d'arc entrant dans G). Résultat vérifié en Java.</div>
+    </div></details>
+
+    <!-- ===== EXERCICE 11 ===== -->
+    <details class="cx" open><summary>Exercice 11 — Graphe réduit, sources et puits <span class="tag">Chap. 6</span></summary><div class="cxb">
+      <figure class="fig" style="max-width:480px;margin:6px auto"><div data-graph="cfc11"></div><figcaption>Arcs : 0→8, 0→3, 0→1, 1→8, 1→2, 2→3, 2→4, 2→9, 9→1, 3→5, 4→7, 7→6, 6→4</figcaption></figure>
+      <span class="qn"><b class="num">1</b>Construire le graphe réduit.</span>
+      <div class="sol">
+        <b>Étape 1 : les CFC</b> (on cherche les circuits).
+        <ul style="margin:.3em 0">
+          <li>Circuit 1 → 2 → 9 → 1 : <b>{1, 2, 9}</b> sont fortement connectés.</li>
+          <li>Circuit 4 → 7 → 6 → 4 : <b>{4, 6, 7}</b> sont fortement connectés.</li>
+          <li>Les autres sommets (0, 3, 5, 8) ne sont sur aucun circuit : chacun est <b>seul</b> dans sa CFC.</li>
+        </ul>
+        6 CFC : C1 = {0}, C2 = {1, 2, 9}, C3 = {3}, C4 = {4, 6, 7}, C5 = {5}, C6 = {8}.
+        <br><b>Étape 2 : les arcs du graphe réduit</b> (un arc de C<sub>i</sub> vers C<sub>j</sub> s'il existe un arc entre un sommet de C<sub>i</sub> et un sommet de C<sub>j</sub>, i ≠ j) :
+        <div class="tw"><table>
+          <tr><th>Arc de G</th><th>CFC de départ → CFC d'arrivée</th></tr>
+          <tr><td>0→8 ; 0→3 ; 0→1</td><td>C1 → C6 ; C1 → C3 ; C1 → C2</td></tr>
+          <tr><td>1→8 ; 2→3 ; 2→4</td><td>C2 → C6 ; C2 → C3 ; C2 → C4</td></tr>
+          <tr><td>3→5</td><td>C3 → C5</td></tr>
+          <tr><td>1→2 ; 2→9 ; 9→1 ; 4→7 ; 7→6 ; 6→4</td><td>à l'intérieur d'une même CFC : pas d'arc dans G<sub>R</sub></td></tr>
+        </table></div>
+        <figure class="fig" style="max-width:480px;margin:0 auto"><div data-graph="cfc11r"></div><figcaption>G<sub>R</sub> : C1 = {0}, C2 = {1,2,9}, C3 = {3}, C4 = {4,6,7}, C5 = {5}, C6 = {8}. Aucun circuit : c'est un graphe sans circuit.</figcaption></figure></div>
+      <span class="qn"><b class="num">2</b>Identifier les CFC sources et les CFC puits.</span>
+      <div class="sol">
+        <ul style="margin:0">
+          <li><b>CFC source</b> (aucun arc entrant dans G<sub>R</sub>) : <b>C1 = {0}</b> (la seule).</li>
+          <li><b>CFC puits</b> (aucun arc sortant dans G<sub>R</sub>) : <b>C4 = {4, 6, 7}</b>, <b>C5 = {5}</b> et <b>C6 = {8}</b>.</li>
+        </ul>
+        Vérification : depuis 4, 6 ou 7 on ne sort jamais de {4,6,7} ; 5 et 8 n'ont aucun successeur. Résultat confirmé par <code>Cfc.java</code> (CFC sources {0} ; puits {4,6,7}, {5}, {8}).</div>
+    </div></details>
+
+    <!-- ===== KOSARAJU SUR UN EXEMPLE ===== -->
+    <details class="cx"><summary>Kosaraju déroulé sur le graphe de l'exercice 10 <span class="tag warm">complément</span></summary><div class="cxb">
+      <div class="sol">
+        <ol style="margin:0">
+          <li><b>DFS récursif sur <sup>t</sup>G</b> en lançant les sommets dans l'ordre A, B, …, H, avec les listes de <sup>t</sup>G de l'exercice 10 : A → C → B (B terminé), puis C terminé, puis A terminé ; D → F → E (E terminé), F terminé, D terminé ; G terminé ; H terminé.
+            <br><b>Ordre de fin :</b> B, C, A, E, F, D, G, H.</li>
+          <li><b>On prend les sommets dans l'ordre inverse de fin :</b> H, G, D, F, E, A, C, B, et pour chacun encore non classé on lance un DFS sur <b>G</b> :
+            <ul style="margin:.2em 0">
+              <li>H : G n'a aucun arc sortant depuis H → CFC <b>{H}</b> (un puits de G<sub>R</sub>, comme annoncé).</li>
+              <li>G → CFC <b>{G}</b>.</li>
+              <li>D : D → E → F ; E → H (déjà classé), F → G (déjà classé) : CFC <b>{D, E, F}</b>.</li>
+              <li>F, E, D déjà classés ; A : A → B, C → CFC <b>{A, B, C}</b>.</li>
+            </ul></li>
+        </ol>
+        Chaque CFC est découverte <b>sans jamais sortir du puits</b> de ce qui reste du graphe réduit. Même résultat que Desc(x) ∩ Asc(x) : {A,B,C}, {D,E,F}, {G}, {H}.</div>
+    </div></details>
+
+    <!-- ===== ACTIVITÉ 10 ===== -->
+    <details class="cx" open><summary>Activité 10 — Recherche d'itinéraires cyclables (compte rendu) <span class="tag">Chap. 5-6</span> <span class="tag warm">à rendre</span></summary><div class="cxb">
+      <h4>Étape 1 : analyse du problème</h4>
+      <span class="qn"><b class="num">1</b>Quelles informations géographiques sont nécessaires pour calculer le dénivelé positif cumulé d'un itinéraire ?</span>
+      <div class="sol">
+        <ul style="margin:0">
+          <li>Les <b>points</b> du réseau (intersections, extrémités de route) avec leurs <b>coordonnées</b> et leur <b>altitude</b>.</li>
+          <li>Les <b>routes</b> qui relient ces points, avec leur <b>profil altimétrique</b> : l'altitude de chaque <b>point intermédiaire</b> le long de la route.</li>
+          <li>Le <b>sens de parcours</b> : une montée dans un sens est une descente dans l'autre.</li>
+          <li>(Facultatif pour ce critère) la <b>longueur</b> des routes, utile pour départager les itinéraires de même dénivelé.</li>
+        </ul>
+        Le dénivelé positif cumulé est D⁺ = Σ max(0, alt<sub>suivant</sub> − alt<sub>courant</sub>) sur tous les points consécutifs du parcours.</div>
+      <span class="qn"><b class="num">2</b>Peut-on se contenter des coordonnées et de l'altitude du départ et de l'arrivée d'une route ?</span>
+      <div class="sol"><b>Non.</b> L'altitude des deux extrémités ne donne que la différence <b>nette</b>, pas la somme des montées. Contre-exemple : une route qui part à 100 m, monte à 150 m puis redescend à 100 m : différence nette 0, mais <b>50 m de montée</b> (puis 50 m de descente). Une route qui monte 30 m, descend 20 m, remonte 30 m : net +40 m mais D⁺ = <b>60 m</b>. Il faut les altitudes intermédiaires (ou découper la route en tronçons assez courts). Dans la grille de test, chaque case est un point : la question ne se pose plus.</div>
+
+      <h4>Étape 2 : modélisation conceptuelle</h4>
+      <span class="qn"><b class="num">3</b>Proposer un modèle du réseau routier sous forme de graphe et un diagramme de classes simplifié.</span>
+      <div class="sol">
+        <ul style="margin:0">
+          <li><b>Sommet</b> = un point géographique (coordonnées, altitude).</li>
+          <li><b>Arc</b> = un tronçon de route parcouru <b>dans un sens</b>. Une route utilisable dans les deux sens donne <b>deux arcs</b> : leurs montées diffèrent.</li>
+          <li><b>Poids</b> = dénivelé positif de l'arc : p(u → v) = max(0, alt(v) − alt(u)). Il est <b>≥ 0</b> : Dijkstra est valide. Une descente coûte 0 (elle ne rajoute rien au cumul des montées).</li>
+          <li><b>Itinéraire</b> = suite ordonnée d'arcs d'un départ à une arrivée ; son coût est la somme des poids de ses arcs.</li>
+        </ul>
+        <figure class="fig" style="max-width:700px;margin:8px auto"><div data-uml="cyclConc"></div><figcaption>ReseauRoutier ◇— Point, Troncon ; un Troncon a un départ et une arrivée ; un Itineraire est une suite ordonnée de Troncon</figcaption></figure></div>
+
+      <h4>Étape 3 : modélisation orientée implémentation</h4>
+      <span class="qn"><b class="num">4</b>Choisir la représentation mémoire et les structures de données ; deuxième diagramme de classes.</span>
+      <div class="sol">
+        <ul style="margin:0">
+          <li><b>Listes de successeurs</b> (chaque <code>Sommet</code> garde la liste de ses <code>Arc</code> sortants) : le graphe est <b>peu dense</b> (au plus 4 arcs par case). Une matrice d'adjacence n × n serait presque vide : pour une grille 100 × 100, n = 10 000 donc 10⁸ cases pour 40 000 arcs.</li>
+          <li>Les <b>arcs sont des objets</b> (et non de simples sommets voisins) : ils portent leur poids (dénivelé) et leur distance ; deux arcs opposés ont des poids différents.</li>
+          <li>Les sommets sont rangés dans une <code>ArrayList</code> indexée par <code>ligne × nbColonnes + colonne</code> : accès direct à une case.</li>
+          <li><b>File de priorité</b> (<code>PriorityQueue</code>) pour Dijkstra, avec insertion d'une nouvelle entrée à chaque amélioration et <b>entrées périmées ignorées</b> (le sommet est déjà marqué quand on le retire).</li>
+        </ul>
+        <figure class="fig" style="max-width:760px;margin:8px auto"><div data-uml="cyclImpl"></div><figcaption>Dijkstra utilise Graphe, Sommet et Itineraire (dépendances en pointillé)</figcaption></figure></div>
+
+      <h4>Étape 4 : implémentation</h4>
+      <span class="qn"><b class="num">5</b>Construire le graphe, calculer le poids des arêtes à partir des altitudes, rechercher l'itinéraire minimisant le dénivelé entre deux points choisis par l'utilisateur.</span>
+      <div class="sol">
+        <b>Construction du graphe</b> (fichier <code>grille.txt</code> : « nbLignes nbColonnes » puis les altitudes) :
+        <pre class="code"><code>public Graphe(String fichier) throws IOException {
+    Scanner sc = new Scanner(new File(fichier));
+    nbLignes = sc.nextInt();
+    nbColonnes = sc.nextInt();
+    for (int l = 0; l &lt; nbLignes; l++)
+        for (int c = 0; c &lt; nbColonnes; c++)
+            sommets.add(new Sommet(l * nbColonnes + c, l, c, sc.nextDouble()));
+    sc.close();
+    int[][] dirs = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};     // 4 voisines
+    for (Sommet s : sommets)
+        for (int[] d : dirs) {
+            int l = s.getLigne() + d[0], c = s.getColonne() + d[1];
+            if (l &gt;= 0 &amp;&amp; l &lt; nbLignes &amp;&amp; c &gt;= 0 &amp;&amp; c &lt; nbColonnes)
+                s.ajouterArcSortant(new Arc(s, getSommet(l, c), 1));
+        }
+}</code></pre>
+        <b>Poids des arcs</b> (dans le constructeur de <code>Arc</code>) :
+        <pre class="code"><code>this.denivelePos = Math.max(0, arrivee.getAltitude() - depart.getAltitude());</code></pre>
+        <b>Recherche de l'itinéraire</b> : <code>Dijkstra.plusCourtChemin(g, depart, arrivee, true)</code> (boucle principale dans l'onglet Cours). Après l'arrêt dès que l'arrivée est marquée, on <b>remonte les arcs parents</b> de l'arrivée au départ pour construire l'<code>Itineraire</code>. Les deux points sont donnés en arguments : <code>java Main ligneDépart colonneDépart ligneArrivée colonneArrivée</code>.</div>
+
+      <h4>Étape 5 : tests et expérimentation</h4>
+      <span class="qn"><b class="num">6</b>Tester sur un jeu de données fictif (grille).</span>
+      <div class="sol">
+        Grille 8 × 8 avec une colline au centre (altitudes en m) :
+        {{PART:figs/s5_grille.html}}
+        <div class="tw"><table>
+          <tr><th>Trajet (ligne, colonne)</th><th>Plus court en cases (BFS)</th><th>Dénivelé minimum (Dijkstra)</th></tr>
+          <tr><td>(0,0) → (7,7)</td><td>14 cases, D⁺ = 50 m</td><td>14 cases, D⁺ = <b>13 m</b> : descend le long du bord gauche puis longe le bas</td></tr>
+          <tr><td>(3,0) → (3,7)</td><td>7 cases, D⁺ = 45 m : traverse la colline</td><td>15 cases, D⁺ = <b>16 m</b> : contourne par le bas</td></tr>
+          <tr><td>(0,0) → (4,4)</td><td>8 cases, D⁺ = 50 m</td><td>8 cases, D⁺ = <b>48 m</b></td></tr>
+          <tr><td>(6,6) → (0,0)</td><td>12 cases, D⁺ = 42 m</td><td>14 cases, D⁺ = <b>9 m</b></td></tr>
+        </table></div>
+        <p style="color:var(--muted);margin:.4em 0">Le plus court en cases n'est pas unique : on affiche le chemin renvoyé par le programme, dont le D⁺ dépend des égalités rencontrées. Seul Dijkstra garantit le minimum de montée.</p>
+        <b>Analyse :</b>
+        <ul style="margin:.2em 0 0">
+          <li>L'itinéraire de dénivelé minimum <b>n'est pas le plus court</b> : de (3,0) à (3,7) il fait 15 cases au lieu de 7, mais 16 m de montée au lieu de 45.</li>
+          <li>Le dénivelé net entre (3,0) (15 m) et (3,7) (20 m) n'est que de 5 m, alors que le meilleur itinéraire cumule 16 m de montée : <b>le net ne suffit pas</b> (étape 1).</li>
+          <li>Pour (0,0) → (4,4), le sommet de la colline est à 57 m : on ne peut pas faire mieux que 47 m de montée ; Dijkstra en trouve 48.</li>
+          <li><b>Vérification</b> : les 4 valeurs de Dijkstra ont été retrouvées avec une implémentation indépendante (autre langage).</li>
+        </ul>
+        <b>Limites et pistes :</b> à dénivelé égal, plusieurs itinéraires de longueurs différentes sont possibles (on pourrait comparer la paire (dénivelé, distance), comme (tronçons, changements) à l'activité 9) ; un cycliste veut aussi une distance raisonnable : critères multiples, front de Pareto ; sur de grands réseaux routiers, des algorithmes spécialisés (A*, Contraction Hierarchies).</div>
+    </div></details>
+  </div> <!-- /pane corrigés -->

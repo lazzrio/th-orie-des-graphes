@@ -1,10 +1,10 @@
-<!-- ============ FICHE DE RÉVISION GLOBALE (semaines 1 à 4) ============ -->
+<!-- ============ FICHE DE RÉVISION GLOBALE (semaines 1 à 5) ============ -->
 <!-- Les schémas r_*.html sont générés par outils/gen_revision_figs.py ; les f3_*.html par outils/gen_fiche_figs.py. -->
 <section class="view" id="view-revision">
   <div class="pane fiche toc-auto active" data-pane="fiche">
     <button class="btn ghost printbtn" onclick="window.print()">🖨️ Imprimer</button>
     <h1>📌 Fiche de révision — Théorie des graphes</h1>
-    <p class="lead">Tout ce qu'il faut savoir pour l'évaluation, en une page : <b>ce qu'il faut retenir</b> (S1 à S4), <b>les algorithmes à connaître</b> avec leur idée, leur pseudo-code, leur déroulé et leur complexité, <b>comment choisir</b>, <b>comment dérouler à la main</b>, le Java utile et les pièges. Chaque semaine garde sa propre fiche « À retenir » plus détaillée ; celle-ci les relie.</p>
+    <p class="lead">Tout ce qu'il faut savoir pour l'évaluation, en une page : <b>ce qu'il faut retenir</b> (S1 à S5), <b>les algorithmes à connaître</b> avec leur idée, leur pseudo-code, leur déroulé et leur complexité, <b>comment choisir</b>, <b>comment dérouler à la main</b>, le Java utile et les pièges. Chaque semaine garde sa propre fiche « À retenir » plus détaillée ; celle-ci les relie.</p>
     {{PART:figs/r_plan.html}}
 
     <!-- ====================================================== 1. À RETENIR -->
@@ -80,6 +80,14 @@
       <li><b>Longueur</b> = nombre d'arcs ; <b>longueur pondérée</b> = somme des poids : l(c) = Σ p(arc). Le <b>plus court chemin pondéré</b> n'a pas forcément le moins d'arcs.</li>
       <li>Le BFS ne suffit plus : sa première découverte d'un sommet n'est pas forcément par le chemin de plus petit poids. Il faut une <b>distance provisoire</b> dp(s) mise à jour : c'est Dijkstra.</li>
       <li>Modéliser le métro : station = sommet, tronçon = arc (multigraphe orienté sans boucle) ; <b>association qualifiée</b> (nom de station → Station) implémentée par une <b>HashMap</b>.</li>
+    </ul>
+
+    <h3>Forte connexité (S5)</h3>
+    <ul>
+      <li><b>Forte connexité</b> : chemin de x à y <b>et</b> de y à x (⇔ un circuit passe par x et y) ; relation d'équivalence dont les classes sont les <b>composantes fortement connexes (CFC)</b>. Fortement connexe ⇒ faiblement connexe, pas l'inverse.</li>
+      <li><b>Graphe transposé</b> <sup>t</sup>G : arcs inversés (O(n + m)) ; y ascendant de x dans G ⇔ y descendant de x dans <sup>t</sup>G.</li>
+      <li><b>Graphe réduit</b> : un sommet par CFC ; <b>sans circuit</b> ; son ordre = nombre de CFC. <b>Source</b> : sans arc entrant ; <b>puits</b> : sans arc sortant ; un graphe sans circuit a au moins une source et un puits.</li>
+      <li><b>Dénivelé positif cumulé</b> (activité 10) : Σ max(0, Δaltitude) ; poids d'arc ≥ 0 donc Dijkstra ; deux arcs par route ; les altitudes des extrémités ne suffisent pas.</li>
     </ul>
     </div>
 
@@ -234,6 +242,38 @@ répéter :
     </div>
     </div>
 
+    <!-- ---------- FORTE CONNEXITÉ ---------- -->
+    <div class="algo" id="alg-cfc">
+      <h3>Forte connexité et composantes fortement connexes</h3>
+      <div class="meta"><span class="tag">S5</span><span class="tag">orienté</span><span class="tag warm">O(n + m)</span></div>
+      <p><b>But</b> : tester si un graphe orienté est fortement connexe, et trouver ses CFC. <b>Idée</b> : les <b>ascendants</b> de x sont les descendants de x dans le <b>transposé</b> <sup>t</sup>G ; CFC(x) = Desc(x) ∩ Asc(x).</p>
+      <pre class="code"><code>fortementConnexe(G) :
+    BFS sur G depuis un sommet s : s'il ne découvre pas tout → non
+    BFS sur tG depuis s          : s'il ne découvre pas tout → non
+    sinon → oui                                       // O(n + m)
+
+CFC(x) = Desc(x) ∩ Asc(x)     (BFS sur G, BFS sur tG)  // O(n + m)
+
+Kosaraju (toutes les CFC) :
+    DFS récursif sur tG, noter l'ordre de fin des sommets
+    pour chaque sommet s dans l'ordre inverse de fin, si s est non classé :
+        un DFS sur G depuis s découvre exactement une CFC</code></pre>
+      <ul>
+        <li><b>Pourquoi un seul sommet suffit au test</b> : tout sommet atteint s (par tG) et est atteint par s (dans G) : chemin x → s → y pour tous x, y.</li>
+        <li><b>Intuitif</b> (un BFS par sommet) : O(n·(n + m)) ; relancer CFC(x) pour toutes les CFC : O(n·(n + m)), soit O(n³) si dense ; <b>Kosaraju</b> : O(n + m).</li>
+        <li><b>Kosaraju</b> : le graphe réduit est sans circuit donc a un <b>puits</b> ; une exploration depuis un puits ne quitte pas sa CFC ; les sommets d'une source de tG<sub>R</sub> (puits de G<sub>R</sub>) sont terminés <b>en dernier</b> dans le DFS sur tG.</li>
+        <li><b>Exemple</b> (exercice 10, graphe A…H) : CFC {A,B,C}, {D,E,F}, {G}, {H} ; graphe réduit {A,B,C} → {D,E,F} → {G} et {H} ; ordre de fin sur tG : B, C, A, E, F, D, G, H.</li>
+      </ul>
+      <div class="box warn"><div class="bt">Pièges</div>
+        <ul>
+          <li>CFC(x) = Desc(x) <b>∩</b> Asc(x), pas l'union.</li>
+          <li>Il faut <b>deux</b> BFS (G et tG) pour tester la forte connexité, mais un seul sommet de départ.</li>
+          <li>Kosaraju : premier DFS sur le <b>transposé</b>, second sur G.</li>
+        </ul>
+      </div>
+    </div>
+    </div>
+
     <!-- ====================================================== 3. CHOISIR -->
     <div class="rev-sec">
     <h2>3. Quel algorithme choisir ?</h2>
@@ -249,6 +289,8 @@ répéter :
       <tr><td>Composantes connexes</td><td>O(n²)</td><td>O(n + m)</td><td>une exploration par composante</td></tr>
       <tr><td>Dijkstra (tableau)</td><td>O(n²)</td><td>O(n²)</td><td>plus court pondéré, poids ≥ 0</td></tr>
       <tr><td>Dijkstra (file de priorité)</td><td>O(n²)</td><td>O(m + n log n)</td><td>idem</td></tr>
+      <tr><td>Forte connexité (transposé)</td><td>O(n²)</td><td><b>O(n + m)</b></td><td>un BFS sur G et un BFS sur tG</td></tr>
+      <tr><td>CFC : Desc ∩ Asc / Kosaraju</td><td>O(n²)</td><td>O(n + m) / <b>O(n + m)</b></td><td>une CFC / toutes les CFC</td></tr>
     </table></div>
     </div>
 
