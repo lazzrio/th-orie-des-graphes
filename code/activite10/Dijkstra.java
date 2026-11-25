@@ -6,6 +6,7 @@ public class Dijkstra {
 
     /** Retourne la suite d'arcs de depart à arrivee. À appeler une seule fois par graphe chargé. */
     public static LinkedList<Arc> plusCourtChemin(Sommet depart, Sommet arrivee) {
+        // au départ, tous les sommets ont dp = infini (voir Sommet) ; seul le départ vaut 0
         depart.dp = 0;
         PriorityQueue<Sommet> file = new PriorityQueue<Sommet>((a, b) -> Double.compare(a.dp, b.dp));
         file.add(depart);
