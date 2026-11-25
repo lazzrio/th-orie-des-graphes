@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Génère parts/figs/s5_grille.html : la grille d'altitudes de l'activité 10 avec deux itinéraires de (3,0) à (3,7).
-Les chemins sont ceux affichés par code/activite10 (java Main 3 0 3 7)."""
+Le chemin Dijkstra est celui affiché par code/activite10 (java Main 3 0 3 7) ; le chemin direct suit la ligne 3."""
 import os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -38,7 +38,7 @@ for l in range(8):
         h.append('<td class="%s" style="%s">%d%s</td>' % (" ".join(cls), style, a, ('<sup>%s</sup>' % mark) if mark else ""))
     h.append("</tr>")
 h.append("</table></div>")
-h.append('<figcaption>Altitudes (m), colline au centre. <span class="lg p1">&nbsp;&nbsp;</span> plus court : (3,0) → (3,7), 7 cases, D⁺ = 45 m · '
+h.append('<figcaption>Altitudes (m), colline au centre. <span class="lg p1">&nbsp;&nbsp;</span> chemin direct : (3,0) → (3,7), 7 cases, D⁺ = 45 m · '
          '<span class="lg p2">&nbsp;&nbsp;</span> dénivelé minimum : 15 cases, D⁺ = 16 m. D = départ, A = arrivée.</figcaption></figure>')
 out = os.path.join(ROOT, "parts", "figs", "s5_grille.html")
 with open(out, "w", encoding="utf-8", newline="\n") as f:

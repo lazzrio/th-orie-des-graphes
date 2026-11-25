@@ -359,19 +359,17 @@
       { a: "T", b: "S", db: "arrow", mb: "1", label: "arrivée", pts: [[610, 150]], lx: 26 },
       { a: "I", b: "T", db: "arrow", mb: "*", label: "{ordered}", ly: 12 }]
   };
-  UM.cyclImpl = { w: 760, h: 420, alt: "Modèle orienté implémentation de l'activité 10", classes: [
-    { id: "G", name: "Graphe", x: 20, y: 15, w: 230, attrs: ["- nbLignes, nbColonnes : int", "- sommets : ArrayList<Sommet>"] },
-    { id: "S", name: "Sommet", x: 20, y: 200, w: 260, attrs: ["- id, ligne, colonne : int", "- altitude : double", "- arcsSortants : ArrayList<Arc>"] },
-    { id: "A", name: "Arc", x: 420, y: 200, w: 300, attrs: ["- distance : double", "- denivelePos : double"] },
-    { id: "I", name: "Itineraire", x: 480, y: 15, w: 200, attrs: ["+ getDenivelePositifCumule()"] },
-    { id: "D", name: "Dijkstra", x: 280, y: 340, w: 380, attrs: ["+ plusCourtChemin(Graphe, Sommet, Sommet, boolean) : Itineraire"] }],
+  UM.cyclImpl = { w: 700, h: 420, alt: "Modèle orienté implémentation de l'activité 10", classes: [
+    { id: "G", name: "Graphe", x: 20, y: 15, w: 300, attrs: ["- nbLignes, nbColonnes : int", "- sommets : ArrayList<Sommet>"] },
+    { id: "S", name: "Sommet", x: 20, y: 170, w: 300, attrs: ["- ligne, colonne : int", "- altitude : double", "- arcsSortants : ArrayList<Arc>", "- dp, marque, arcParent (Dijkstra)"] },
+    { id: "A", name: "Arc", x: 450, y: 170, w: 230, attrs: ["- poids : double"] },
+    { id: "D", name: "Dijkstra", x: 150, y: 345, w: 440, attrs: ["+ plusCourtChemin(Sommet, Sommet) : LinkedList<Arc>"] }],
     rels: [
       { a: "G", b: "S", da: "comp", db: "arrow", mb: "*" },
       { a: "S", b: "A", db: "arrow", mb: "*", label: "arcsSortants", ly: -6 },
-      { a: "A", b: "S", db: "arrow", mb: "1", label: "arrivee", pts: [[370, 290]], ly: 14 },
-      { a: "I", b: "A", db: "arrow", mb: "*", label: "{ordered}" },
-      { a: "D", b: "I", dashed: true, db: "arrow", pts: [[700, 380], [700, 80]] },
-      { a: "D", b: "G", dashed: true, db: "arrow", pts: [[260, 400], [260, 130]] }]
+      { a: "A", b: "S", db: "arrow", mb: "2", label: "départ, arrivée", pts: [[385, 300]], ly: 12 },
+      { a: "D", b: "S", dashed: true, db: "arrow", pts: [[10, 385], [10, 240]] },
+      { a: "D", b: "A", dashed: true, db: "arrow", pts: [[690, 385], [690, 215]] }]
   };
   UM.metroConc = { w: 760, h: 330, alt: "Modèle conceptuel du réseau de métro", classes: [
     { id: "R", name: "ReseauMetro", x: 20, y: 70, w: 150 },

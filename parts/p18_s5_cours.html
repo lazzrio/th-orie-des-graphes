@@ -183,44 +183,43 @@
       <h3>3. Jeu de données : une grille</h3>
       <p>Pour tester, le territoire est une <b>grille</b> : chaque case est un point (un sommet), reliée à ses 4 voisines (haut, bas, gauche, droite). Chaque case a une altitude.</p>
       <figure class="fig" style="max-width:760px"><div data-uml="cyclImpl"></div><figcaption>Modèle orienté implémentation : listes de successeurs (chaque sommet connaît ses arcs sortants)</figcaption></figure>
-      <div class="box prop"><span class="bt">Choix de structures</span>Graphe peu dense (au plus 4 arcs par sommet) : <b>listes de successeurs</b> (une matrice n × n serait presque vide). Les arcs sont des <b>objets</b> qui portent leur poids. Dijkstra avec une <code>PriorityQueue</code> : environ <b>O(n log n)</b> pour une grille de n cases.</div>
+      <div class="box prop"><span class="bt">Choix de structures</span>Graphe peu dense (au plus 4 arcs par sommet) : <b>listes de successeurs</b> (une matrice n × n serait presque vide). Les arcs sont des <b>objets</b> qui portent leur poids. Dijkstra avec une <code>PriorityQueue</code> (priorité = distance provisoire : quand la distance d'un sommet diminue, on le retire de la file puis on le réinsère). Pas de classe pour l'itinéraire : c'est la liste d'arcs renvoyée par Dijkstra.</div>
 
       <h3>4. Le programme</h3>
-      <p>Code complet et testé dans <code>code/activite10/</code> (classes <code>Sommet</code>, <code>Arc</code>, <code>Graphe</code>, <code>Itineraire</code>, <code>Dijkstra</code>, <code>Main</code> et le fichier <code>grille.txt</code>). Le cœur :</p>
+      <p>Code complet et testé dans <code>code/activite10/</code> (classes <code>Sommet</code>, <code>Arc</code>, <code>Graphe</code>, <code>Dijkstra</code>, <code>Main</code> et le fichier <code>grille.txt</code>). Le cœur :</p>
       <pre class="code"><code>// Arc.java : le poids est la montée dans ce sens, jamais négative
-this.denivelePos = Math.max(0, arrivee.getAltitude() - depart.getAltitude());
+this.poids = Math.max(0, arrivee.getAltitude() - depart.getAltitude());
 
-// Dijkstra.java : boucle principale (file de priorité, entrées périmées ignorées)
+// Dijkstra.java : boucle principale
 while (!file.isEmpty()) {
-    Sommet u = file.poll().sommet;
-    if (marque[u.getId()]) continue;      // entrée périmée
-    marque[u.getId()] = true;
+    Sommet u = file.poll();               // non marqué de plus petite distance provisoire
+    u.marque = true;
     if (u == arrivee) break;              // arrêt dès que l'arrivée est marquée
     for (Arc a : u.getArcsSortants()) {
         Sommet v = a.getArrivee();
-        double poids = critereDenivele ? a.getDenivelePos() : a.getDistance();
-        if (!marque[v.getId()] &amp;&amp; dp[u.getId()] + poids &lt; dp[v.getId()]) {
-            dp[v.getId()] = dp[u.getId()] + poids;
-            arcParent[v.getId()] = a;
-            file.add(new Etat(v, dp[v.getId()]));
+        if (!v.marque &amp;&amp; u.dp + a.getPoids() &lt; v.dp) {
+            file.remove(v);               // on retire v avant de changer sa priorité
+            v.dp = u.dp + a.getPoids();
+            v.arcParent = a;
+            file.add(v);
         }
     }
 }</code></pre>
-      <p>Le même code, avec un poids de 1 par arc (<code>critereDenivele = false</code>), donne l'itinéraire <b>le plus court en nombre de cases</b> (équivalent d'un BFS), pour comparer.</p>
+      <p>Ensuite on remonte les arcs parents de l'arrivée jusqu'au départ pour obtenir l'itinéraire. Les deux points se donnent en arguments : <code>java Main ligneDépart colonneDépart ligneArrivée colonneArrivée</code>.</p>
 
-      <h3>5. Tests : le plus court n'est pas le plus plat</h3>
+      <h3>5. Tests : le plus plat n'est pas le plus court</h3>
       <div class="tw"><table>
-        <tr><th>Trajet (ligne, colonne)</th><th>Plus court (cases)</th><th>Dénivelé minimum (Dijkstra)</th></tr>
-        <tr><td>(0,0) → (7,7)</td><td>14 cases, D⁺ = 50 m</td><td>14 cases, D⁺ = <b>13 m</b></td></tr>
-        <tr><td>(3,0) → (3,7)</td><td>7 cases, D⁺ = 45 m</td><td>15 cases, D⁺ = <b>16 m</b></td></tr>
-        <tr><td>(0,0) → (4,4) (sommet de la colline)</td><td>8 cases, D⁺ = 50 m</td><td>8 cases, D⁺ = <b>48 m</b></td></tr>
-        <tr><td>(6,6) → (0,0)</td><td>12 cases, D⁺ = 42 m</td><td>14 cases, D⁺ = <b>9 m</b></td></tr>
+        <tr><th>Trajet (ligne, colonne)</th><th>Dénivelé net (arrivée − départ)</th><th>Dijkstra : cases et D⁺ minimal</th></tr>
+        <tr><td>(0,0) → (7,7)</td><td>+2 m</td><td>14 cases, D⁺ = <b>13 m</b></td></tr>
+        <tr><td>(3,0) → (3,7)</td><td>+5 m</td><td>15 cases, D⁺ = <b>16 m</b></td></tr>
+        <tr><td>(0,0) → (4,4) (sommet de la colline)</td><td>+47 m</td><td>8 cases, D⁺ = <b>48 m</b></td></tr>
+        <tr><td>(6,6) → (0,0)</td><td>−8 m</td><td>14 cases, D⁺ = <b>9 m</b></td></tr>
       </table></div>
-      <p style="color:var(--muted)">Le « plus court en cases » n'est pas unique (plusieurs chemins de même longueur) : le tableau donne celui renvoyé par le programme ; son D⁺ dépend du chemin choisi (par exemple de (0,0) à (7,7), des chemins de 14 cases ont de 13 m à plus de 50 m de montée). Seul <b>Dijkstra</b> garantit le minimum.</p>
       <ul>
-        <li>Dijkstra <b>contourne la colline</b> : l'itinéraire est parfois plus long en distance (15 cases au lieu de 7) mais bien plus plat (16 m de montée au lieu de 45).</li>
-        <li>De (3,0) à (3,7), la différence d'altitude entre départ et arrivée n'est que de 5 m, mais le meilleur itinéraire cumule 16 m de montée : la différence <b>départ/arrivée ne suffit pas</b>.</li>
+        <li>Dijkstra <b>contourne la colline</b> : de (3,0) à (3,7), le chemin direct le long de la ligne 3 fait 7 cases mais cumule 45 m de montée (13 + 17 + 13 + 2, à vérifier à la main sur la grille), alors que Dijkstra fait 15 cases pour seulement 16 m.</li>
+        <li>Le dénivelé <b>net</b> n'est qu'un minorant : de (3,0) à (3,7) il n'est que de 5 m, mais le meilleur itinéraire cumule 16 m : <b>départ/arrivée ne suffit pas</b>.</li>
         <li>Quand l'arrivée est en haut de la colline (4,4), il faut bien monter : le minimum (48 m) est proche de la différence d'altitude (47 m).</li>
+        <li>Quand l'arrivée est plus basse que le départ, (6,6) → (0,0), le net est négatif mais le D⁺ ne l'est jamais : 9 m.</li>
       </ul>
       <p>👉 Compte rendu complet (étapes 1 à 5) : onglet <a data-go="s5/corriges" href="#s5/corriges">Exercices corrigés</a>. À essayer dans l'<a data-go="velo" href="#velo">atelier itinéraires cyclables</a>.</p>
     </article>

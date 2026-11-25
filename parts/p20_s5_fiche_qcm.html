@@ -56,8 +56,8 @@
       <tr><td><b>Informations nécessaires</b></td><td>coordonnées et <b>altitude de tous les points</b> (profil de la route), sens de parcours ; les <b>deux extrémités ne suffisent pas</b> (route 100 → 150 → 100 m : net 0, D⁺ = 50 m)</td></tr>
       <tr><td><b>Modèle</b></td><td>sommet = point (coordonnées, altitude) ; <b>arc orienté</b> = tronçon dans un sens (une route = <b>deux arcs</b>) ; itinéraire = suite d'arcs</td></tr>
       <tr><td><b>Poids</b></td><td>p(u → v) = <b>max(0, alt(v) − alt(u))</b> : poids de sommet → poids d'arcs ; <b>≥ 0</b> donc Dijkstra valide (la différence signée donnerait des poids négatifs)</td></tr>
-      <tr><td><b>Structures</b></td><td>listes de successeurs (graphe peu dense), arcs = objets avec poids, <code>PriorityQueue</code> ; Dijkstra en environ O(n log n) sur une grille de n cases</td></tr>
-      <tr><td><b>Résultat</b></td><td>le plus plat n'est <b>pas</b> le plus court : (3,0) → (3,7) : 7 cases / 45 m contre 15 cases / 16 m</td></tr>
+      <tr><td><b>Structures</b></td><td>listes de successeurs (graphe peu dense), arcs = objets avec poids, <code>PriorityQueue</code> (retirer puis réinsérer un sommet quand sa distance diminue)</td></tr>
+      <tr><td><b>Résultat</b></td><td>le plus plat n'est <b>pas</b> le plus court : (3,0) → (3,7) : chemin direct 7 cases / 45 m de montée, Dijkstra 15 cases / 16 m</td></tr>
     </table></div>
     <div class="box warn"><span class="bt">Pièges classiques</span>
       <ul>

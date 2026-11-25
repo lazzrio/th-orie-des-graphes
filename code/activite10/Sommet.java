@@ -1,15 +1,18 @@
 import java.util.ArrayList;
 
-/** Un point géographique (une case de la grille) : position et altitude. */
+/** Un point géographique (une case de la grille) : position, altitude et arcs sortants. */
 public class Sommet {
-    private final int id;
     private final int ligne;
     private final int colonne;
     private final double altitude;
     private final ArrayList<Arc> arcsSortants = new ArrayList<Arc>();
 
-    public Sommet(int id, int ligne, int colonne, double altitude) {
-        this.id = id;
+    // état de l'algorithme de Dijkstra
+    double dp = Double.POSITIVE_INFINITY;   // distance provisoire (dénivelé positif cumulé)
+    boolean marque = false;
+    Arc arcParent = null;                   // arc par lequel on est arrivé
+
+    public Sommet(int ligne, int colonne, double altitude) {
         this.ligne = ligne;
         this.colonne = colonne;
         this.altitude = altitude;
@@ -17,7 +20,6 @@ public class Sommet {
 
     public void ajouterArcSortant(Arc a) { arcsSortants.add(a); }
     public ArrayList<Arc> getArcsSortants() { return arcsSortants; }
-    public int getId() { return id; }
     public int getLigne() { return ligne; }
     public int getColonne() { return colonne; }
     public double getAltitude() { return altitude; }

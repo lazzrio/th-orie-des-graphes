@@ -139,11 +139,12 @@
       <div class="sol">
         <ul style="margin:0">
           <li><b>Listes de successeurs</b> (chaque <code>Sommet</code> garde la liste de ses <code>Arc</code> sortants) : le graphe est <b>peu dense</b> (au plus 4 arcs par case). Une matrice d'adjacence n × n serait presque vide : pour une grille 100 × 100, n = 10 000 donc 10⁸ cases pour 40 000 arcs.</li>
-          <li>Les <b>arcs sont des objets</b> (et non de simples sommets voisins) : ils portent leur poids (dénivelé) et leur distance ; deux arcs opposés ont des poids différents.</li>
+          <li>Les <b>arcs sont des objets</b> (et non de simples sommets voisins) : ils portent leur poids (dénivelé) ; deux arcs opposés ont des poids différents.</li>
           <li>Les sommets sont rangés dans une <code>ArrayList</code> indexée par <code>ligne × nbColonnes + colonne</code> : accès direct à une case.</li>
-          <li><b>File de priorité</b> (<code>PriorityQueue</code>) pour Dijkstra, avec insertion d'une nouvelle entrée à chaque amélioration et <b>entrées périmées ignorées</b> (le sommet est déjà marqué quand on le retire).</li>
+          <li><b>File de priorité</b> (<code>PriorityQueue</code>) pour Dijkstra : la priorité d'un sommet est sa distance provisoire ; quand elle diminue, on retire le sommet de la file puis on le réinsère. L'état de l'algorithme (distance provisoire, marque, arc parent) est stocké dans chaque <code>Sommet</code>.</li>
+          <li>Pas de classe pour l'itinéraire : c'est la <b>liste d'arcs</b> renvoyée par Dijkstra (on la parcourt pour l'afficher).</li>
         </ul>
-        <figure class="fig" style="max-width:760px;margin:8px auto"><div data-uml="cyclImpl"></div><figcaption>Dijkstra utilise Graphe, Sommet et Itineraire (dépendances en pointillé)</figcaption></figure></div>
+        <figure class="fig" style="max-width:760px;margin:8px auto"><div data-uml="cyclImpl"></div><figcaption>Dijkstra utilise Sommet et Arc (dépendances en pointillé)</figcaption></figure></div>
 
       <h4>Étape 4 : implémentation</h4>
       <span class="qn"><b class="num">5</b>Construire le graphe, calculer le poids des arêtes à partir des altitudes, rechercher l'itinéraire minimisant le dénivelé entre deux points choisis par l'utilisateur.</span>
@@ -155,19 +156,43 @@
     nbColonnes = sc.nextInt();
     for (int l = 0; l &lt; nbLignes; l++)
         for (int c = 0; c &lt; nbColonnes; c++)
-            sommets.add(new Sommet(l * nbColonnes + c, l, c, sc.nextDouble()));
+            sommets.add(new Sommet(l, c, sc.nextDouble()));
     sc.close();
     int[][] dirs = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};     // 4 voisines
     for (Sommet s : sommets)
         for (int[] d : dirs) {
             int l = s.getLigne() + d[0], c = s.getColonne() + d[1];
             if (l &gt;= 0 &amp;&amp; l &lt; nbLignes &amp;&amp; c &gt;= 0 &amp;&amp; c &lt; nbColonnes)
-                s.ajouterArcSortant(new Arc(s, getSommet(l, c), 1));
+                s.ajouterArcSortant(new Arc(s, getSommet(l, c)));
         }
 }</code></pre>
         <b>Poids des arcs</b> (dans le constructeur de <code>Arc</code>) :
-        <pre class="code"><code>this.denivelePos = Math.max(0, arrivee.getAltitude() - depart.getAltitude());</code></pre>
-        <b>Recherche de l'itinéraire</b> : <code>Dijkstra.plusCourtChemin(g, depart, arrivee, true)</code> (boucle principale dans l'onglet Cours). Après l'arrêt dès que l'arrivée est marquée, on <b>remonte les arcs parents</b> de l'arrivée au départ pour construire l'<code>Itineraire</code>. Les deux points sont donnés en arguments : <code>java Main ligneDépart colonneDépart ligneArrivée colonneArrivée</code>.</div>
+        <pre class="code"><code>this.poids = Math.max(0, arrivee.getAltitude() - depart.getAltitude());</code></pre>
+        <b>Recherche de l'itinéraire</b> : <code>Dijkstra.plusCourtChemin(depart, arrivee)</code> renvoie la suite d'arcs.
+        <pre class="code"><code>public static LinkedList&lt;Arc&gt; plusCourtChemin(Sommet depart, Sommet arrivee) {
+    depart.dp = 0;
+    PriorityQueue&lt;Sommet&gt; file = new PriorityQueue&lt;Sommet&gt;((a, b) -&gt; Double.compare(a.dp, b.dp));
+    file.add(depart);
+    while (!file.isEmpty()) {
+        Sommet u = file.poll();               // non marqué de plus petite distance provisoire
+        u.marque = true;
+        if (u == arrivee) break;              // arrêt dès que l'arrivée est marquée
+        for (Arc a : u.getArcsSortants()) {
+            Sommet v = a.getArrivee();
+            if (!v.marque &amp;&amp; u.dp + a.getPoids() &lt; v.dp) {
+                file.remove(v);               // on retire v avant de changer sa priorité
+                v.dp = u.dp + a.getPoids();
+                v.arcParent = a;
+                file.add(v);
+            }
+        }
+    }
+    LinkedList&lt;Arc&gt; chemin = new LinkedList&lt;Arc&gt;();   // on remonte les arcs parents
+    for (Sommet s = arrivee; s != depart; s = s.arcParent.getDepart())
+        chemin.addFirst(s.arcParent);
+    return chemin;
+}</code></pre>
+        Les deux points sont donnés en arguments : <code>java Main ligneDépart colonneDépart ligneArrivée colonneArrivée</code> ; <code>Main</code> affiche le chemin et le dénivelé positif cumulé (la distance provisoire de l'arrivée).</div>
 
       <h4>Étape 5 : tests et expérimentation</h4>
       <span class="qn"><b class="num">6</b>Tester sur un jeu de données fictif (grille).</span>
@@ -175,18 +200,18 @@
         Grille 8 × 8 avec une colline au centre (altitudes en m) :
         {{PART:figs/s5_grille.html}}
         <div class="tw"><table>
-          <tr><th>Trajet (ligne, colonne)</th><th>Plus court en cases (BFS)</th><th>Dénivelé minimum (Dijkstra)</th></tr>
-          <tr><td>(0,0) → (7,7)</td><td>14 cases, D⁺ = 50 m</td><td>14 cases, D⁺ = <b>13 m</b> : descend le long du bord gauche puis longe le bas</td></tr>
-          <tr><td>(3,0) → (3,7)</td><td>7 cases, D⁺ = 45 m : traverse la colline</td><td>15 cases, D⁺ = <b>16 m</b> : contourne par le bas</td></tr>
-          <tr><td>(0,0) → (4,4)</td><td>8 cases, D⁺ = 50 m</td><td>8 cases, D⁺ = <b>48 m</b></td></tr>
-          <tr><td>(6,6) → (0,0)</td><td>12 cases, D⁺ = 42 m</td><td>14 cases, D⁺ = <b>9 m</b></td></tr>
+          <tr><th>Trajet (ligne, colonne)</th><th>Dénivelé net (arrivée − départ)</th><th>Résultat de Dijkstra</th></tr>
+          <tr><td>(0,0) → (7,7)</td><td>+2 m</td><td>14 cases, D⁺ = <b>13 m</b> : le long du bord gauche puis du bas</td></tr>
+          <tr><td>(3,0) → (3,7)</td><td>+5 m</td><td>15 cases, D⁺ = <b>16 m</b> : contourne la colline par le bas</td></tr>
+          <tr><td>(0,0) → (4,4)</td><td>+47 m</td><td>8 cases, D⁺ = <b>48 m</b></td></tr>
+          <tr><td>(6,6) → (0,0)</td><td>−8 m</td><td>14 cases, D⁺ = <b>9 m</b></td></tr>
         </table></div>
-        <p style="color:var(--muted);margin:.4em 0">Le plus court en cases n'est pas unique : on affiche le chemin renvoyé par le programme, dont le D⁺ dépend des égalités rencontrées. Seul Dijkstra garantit le minimum de montée.</p>
         <b>Analyse :</b>
         <ul style="margin:.2em 0 0">
-          <li>L'itinéraire de dénivelé minimum <b>n'est pas le plus court</b> : de (3,0) à (3,7) il fait 15 cases au lieu de 7, mais 16 m de montée au lieu de 45.</li>
+          <li>L'itinéraire de dénivelé minimum <b>n'est pas le plus court</b> : de (3,0) à (3,7), le chemin direct le long de la ligne 3 fait 7 cases mais cumule 45 m de montée (13 + 17 + 13 + 2, à vérifier à la main sur la grille) ; Dijkstra fait 15 cases pour 16 m.</li>
           <li>Le dénivelé net entre (3,0) (15 m) et (3,7) (20 m) n'est que de 5 m, alors que le meilleur itinéraire cumule 16 m de montée : <b>le net ne suffit pas</b> (étape 1).</li>
           <li>Pour (0,0) → (4,4), le sommet de la colline est à 57 m : on ne peut pas faire mieux que 47 m de montée ; Dijkstra en trouve 48.</li>
+          <li>Pour (6,6) → (0,0), l'arrivée est plus basse que le départ (net −8 m) mais D⁺ = 9 m : un poids de montée n'est jamais négatif.</li>
           <li><b>Vérification</b> : les 4 valeurs de Dijkstra ont été retrouvées avec une implémentation indépendante (autre langage).</li>
         </ul>
         <b>Limites et pistes :</b> à dénivelé égal, plusieurs itinéraires de longueurs différentes sont possibles (on pourrait comparer la paire (dénivelé, distance), comme (tronçons, changements) à l'activité 9) ; un cycliste veut aussi une distance raisonnable : critères multiples, front de Pareto ; sur de grands réseaux routiers, des algorithmes spécialisés (A*, Contraction Hierarchies).</div>
