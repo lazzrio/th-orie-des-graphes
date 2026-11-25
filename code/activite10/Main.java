@@ -4,8 +4,8 @@ import java.util.LinkedList;
 public class Main {
     public static void main(String[] args) throws IOException {
         Graphe g=new Graphe("grille.txt");
-        /*Les deux points sont donnés en arguments : ligne et colonne du départ, puis de l'arrivée
-        sans arguments, on prend (3,0) comme départ et (3,7) comme arrivée*/
+        //Les deux points sont donnés en arguments : ligne et colonne du départ, puis de l'arrivée
+        //sans arguments, on prend (3,0) comme départ et (3,7) comme arrivée
         int ligneDepart=3,colonneDepart=0,ligneArrivee=3,colonneArrivee=7;
         if(args.length==4){
             ligneDepart=Integer.parseInt(args[0]);

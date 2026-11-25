@@ -6,8 +6,8 @@ public class Arc {
     public Arc(Sommet depart,Sommet arrivee){
         this.depart=depart;
         this.arrivee=arrivee;
-        /*Le poids de l'arc est la montée dans ce sens
-        une descente vaut 0 : le poids n'est jamais négatif*/
+        //Le poids de l'arc est la montée dans ce sens
+        //une descente vaut 0 : le poids n'est jamais négatif
         this.poids=Math.max(0,arrivee.getAltitude()-depart.getAltitude());
     }
 

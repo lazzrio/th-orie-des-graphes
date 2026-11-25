@@ -4,11 +4,11 @@ import java.util.PriorityQueue;
 public class Dijkstra {
 
     public static LinkedList<Arc> plusCourtChemin(Sommet depart,Sommet arrivee){
-        /*Au départ, tous les sommets ont une distance provisoire dp infinie (voir la classe Sommet)
-        seul le sommet de départ a une distance de 0*/
+        //Au départ, tous les sommets ont une distance provisoire dp infinie (voir la classe Sommet)
+        //seul le sommet de départ a une distance de 0
         depart.dp=0;
-        /*La file de priorité contient les sommets découverts qui ne sont pas encore marqués
-        le premier sorti est celui qui a la plus petite distance provisoire dp*/
+        //La file de priorité contient les sommets découverts qui ne sont pas encore marqués
+        //le premier sorti est celui qui a la plus petite distance provisoire dp
         PriorityQueue<Sommet> file=new PriorityQueue<Sommet>((a,b)->Double.compare(a.dp,b.dp));
         file.add(depart);
         while(!file.isEmpty()){
@@ -23,8 +23,8 @@ public class Dijkstra {
             for(Arc a:u.getArcsSortants()){
                 Sommet v=a.getArrivee();
                 if(!v.marque && u.dp+a.getPoids()<v.dp){
-                    /*on retire v de la file avant de changer sa priorité
-                    puis on le remet avec sa nouvelle distance et son nouveau parent*/
+                    //on retire v de la file avant de changer sa priorité
+                    //puis on le remet avec sa nouvelle distance et son nouveau parent
                     file.remove(v);
                     v.dp=u.dp+a.getPoids();
                     v.arcParent=a;

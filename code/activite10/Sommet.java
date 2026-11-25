@@ -6,10 +6,10 @@ public class Sommet {
     private double altitude;
     private ArrayList<Arc> arcsSortants;
 
-    /*Pour l'algorithme de Dijkstra
-    dp : distance provisoire, c'est le dénivelé positif cumulé le plus petit trouvé jusqu'ici
-    marque : vrai quand dp est définitive
-    arcParent : arc par lequel on est arrivé sur ce sommet*/
+    //Pour l'algorithme de Dijkstra
+    //dp : distance provisoire, c'est le dénivelé positif cumulé le plus petit trouvé jusqu'ici
+    //marque : vrai quand dp est définitive
+    //arcParent : arc par lequel on est arrivé sur ce sommet
     double dp=Double.POSITIVE_INFINITY;
     boolean marque=false;
     Arc arcParent=null;

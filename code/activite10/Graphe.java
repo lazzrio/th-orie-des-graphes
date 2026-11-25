@@ -8,8 +8,8 @@ public class Graphe {
     private int nbColonnes;
     private ArrayList<Sommet> sommets;
 
-    /*Le fichier contient sur la première ligne le nombre de lignes et le nombre de colonnes
-    puis une ligne par ligne de la grille avec les altitudes séparées par des espaces*/
+    //Le fichier contient sur la première ligne le nombre de lignes et le nombre de colonnes
+    //puis une ligne par ligne de la grille avec les altitudes séparées par des espaces
     public Graphe(String fichier) throws IOException {
         sommets=new ArrayList<Sommet>();
         Scanner sc=new Scanner(new File(fichier));
@@ -22,8 +22,8 @@ public class Graphe {
             }
         }
         sc.close();
-        /*Chaque case est reliée à ses 4 voisines : haut, bas, gauche, droite
-        on crée un arc par sens, car la montée dépend du sens*/
+        //Chaque case est reliée à ses 4 voisines : haut, bas, gauche, droite
+        //on crée un arc par sens, car la montée dépend du sens
         int[][] directions={{-1,0},{1,0},{0,-1},{0,1}};
         for(Sommet s:sommets){
             for(int[] d:directions){
