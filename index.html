@@ -26,6 +26,7 @@
     <nav class="nav" id="nav">
       <button data-view="accueil" data-go="accueil">Accueil</button>
       <button data-view="revision" data-go="revision" title="Fiche de révision : ce qu'il faut retenir et les algorithmes à connaître (semaines 1 à 5)">📌 Fiche révision</button>
+      <button data-view="exos" data-go="exos" title="Remplir les tableaux du cours : matrices, listes, parcours, Dijkstra, forte connexité">✏️ Exercices</button>
       <button data-view="s1" data-go="s1/cours" title="Semaine 1 — présentation, modélisation, coloration">Semaine 1</button>
       <button data-view="s2" data-go="s2/cours" title="Semaine 2 — algorithmes de coloration, complexité, exploration d'un graphe">Semaine 2</button>
       <button data-view="s3" data-go="s3/cours" title="Semaine 3 — chemins, parcours en largeur et en profondeur, connexité">Semaine 3</button>
@@ -60,6 +61,7 @@
   <p>Pour réviser avant l'évaluation : tout ce qu'il faut retenir et les algorithmes à connaître, en une seule page.</p>
   <div class="cards">
     <a class="card" data-go="revision" href="#revision"><span class="ico">📌</span><h3>Fiche de révision</h3><p>Vocabulaire, représentations, coloration, parcours, Dijkstra : idée, pseudo-code, déroulé, complexité et pièges de chaque algorithme.</p></a>
+    <a class="card" data-go="exos" href="#exos"><span class="ico">✏️</span><h3>Exercices : remplir les tableaux</h3><p>Matrice d'adjacence, listes, matrice des poids, tableaux de parcours (file, pile, récursif), Dijkstra, forte connexité : méthode puis exercice corrigé case par case.</p></a>
   </div>
   <h2>Semaine 1</h2>
   <p>Présentation des graphes · modélisation et représentation · coloration (partie 1). Activités 1 à 4.</p>
@@ -3566,6 +3568,161 @@ while (!file.isEmpty()) {
   </div>
 </section>
 
+
+<!-- ============ EXERCICES : REMPLIR LES TABLEAUX ============ -->
+<!-- Les tableaux à remplir et les réponses sont générés par js/exos.js à partir des graphes D.xo*. -->
+<section class="view" id="view-exos">
+  <h1>✏️ Exercices : remplir les tableaux</h1>
+  <p class="lead">Pour chaque tableau du cours : <b>la méthode pour le remplir</b>, puis un exercice sur un graphe nouveau. Remplis les cases, clique sur <b>Vérifier</b> (vert = juste, rouge = faux), puis réponds aux questions. <b>Correction</b> affiche les réponses en bleu.</p>
+  <div class="xo-toc">
+    <button class="btn ghost" data-xo="xo-1">1. Matrice (orienté)</button><button class="btn ghost" data-xo="xo-2">2. Matrice (non orienté)</button><button class="btn ghost" data-xo="xo-3">3. Listes</button><button class="btn ghost" data-xo="xo-4">4. Lire une matrice</button><button class="btn ghost" data-xo="xo-5">5. Matrice des poids</button>
+    <button class="btn ghost" data-xo="xo-6">6. Largeur (file)</button><button class="btn ghost" data-xo="xo-7">7. Profondeur (pile)</button><button class="btn ghost" data-xo="xo-8">8. Profondeur récursive</button><button class="btn ghost" data-xo="xo-9">9. Dijkstra</button><button class="btn ghost" data-xo="xo-10">10. Forte connexité</button>
+  </div>
+  <p class="xo-tip">Écriture des réponses : sépare les sommets par des espaces ou des virgules (<code>B, C</code> ou <code>B C</code>), écris <code>∞</code> ou <code>inf</code> pour l'infini, et <code>vide</code> (ou rien) pour une file vide.</p>
+
+  <!-- 1 -->
+  <div class="xo" id="xo-1">
+    <h2>1. Matrice d'adjacence d'un graphe orienté</h2>
+    <div class="box def"><span class="bt">Méthode</span>
+      <ul>
+        <li>Tableau <b>n × n</b> : une ligne et une colonne par sommet, dans le même ordre.</li>
+        <li><b>Ligne = départ, colonne = arrivée.</b> On met <b>1</b> dans la case (i, j) s'il y a un arc i → j, sinon <b>0</b>.</li>
+        <li>Le plus simple : on prend les sommets un par un, on regarde les flèches qui <b>partent</b> de ce sommet, et on met des 1 dans <b>sa ligne</b>.</li>
+        <li>À savoir lire : ligne i = successeurs de i, colonne j = prédécesseurs de j, somme d'une ligne = degré sortant, somme d'une colonne = degré entrant, nombre total de 1 = m. Une boucle i → i se met sur la diagonale.</li>
+      </ul>
+    </div>
+    <div class="xo-grid"><div data-graph="xo1"></div><div class="xo-zone"></div></div>
+  </div>
+
+  <!-- 2 -->
+  <div class="xo" id="xo-2">
+    <h2>2. Matrice d'adjacence d'un graphe non orienté</h2>
+    <div class="box def"><span class="bt">Méthode</span>
+      <ul>
+        <li>Une arête {i, j} n'a pas de sens : elle donne <b>deux 1</b>, dans la case (i, j) <b>et</b> dans la case (j, i).</li>
+        <li>La matrice est donc toujours <b>symétrique</b> par rapport à la diagonale : on peut remplir le triangle du haut puis le recopier en miroir.</li>
+        <li>Somme d'une ligne = degré du sommet ; nombre total de 1 = 2m (car Σ deg = 2m).</li>
+      </ul>
+    </div>
+    <div class="xo-grid"><div data-graph="xo2"></div><div class="xo-zone"></div></div>
+  </div>
+
+  <!-- 3 -->
+  <div class="xo" id="xo-3">
+    <h2>3. Listes de successeurs, de prédécesseurs et liste d'arcs</h2>
+    <div class="box def"><span class="bt">Méthode</span>
+      <ul>
+        <li><b>Successeurs</b> de x : les sommets au bout des flèches qui <b>partent</b> de x (c'est la ligne x de la matrice, sans les 0).</li>
+        <li><b>Prédécesseurs</b> de x : les sommets dont une flèche <b>arrive</b> en x (c'est la colonne x).</li>
+        <li><b>Liste d'arcs</b> : tous les couples (départ, arrivée), un par arc.</li>
+        <li>Mémoire : liste de successeurs n + m, matrice n². La liste est meilleure pour un graphe creux ; la matrice teste un arc en O(1).</li>
+      </ul>
+    </div>
+    <p>Même graphe que l'exercice 1. Si un sommet n'a aucun successeur (ou prédécesseur), laisse la case vide.</p>
+    <div class="xo-grid"><div data-graph="xo1"></div><div class="xo-zone"></div></div>
+  </div>
+
+  <!-- 4 -->
+  <div class="xo" id="xo-4">
+    <h2>4. Lire une matrice d'adjacence (sens inverse)</h2>
+    <div class="box def"><span class="bt">Méthode</span>
+      <ul>
+        <li>Pour dessiner le graphe : un 1 en ligne i, colonne j = une flèche de i vers j.</li>
+        <li>Ligne remplie de 0 = sommet sans successeur (un <b>puits</b>) ; colonne remplie de 0 = sommet sans prédécesseur (une <b>source</b>).</li>
+      </ul>
+    </div>
+    <p>Voici la matrice d'un graphe orienté de 6 sommets. Le dessin du graphe s'affiche avec la correction.</p>
+    <div class="xo-zone"></div>
+  </div>
+
+  <!-- 5 -->
+  <div class="xo" id="xo-5">
+    <h2>5. Matrice des poids d'un graphe pondéré</h2>
+    <div class="box def"><span class="bt">Méthode</span>
+      <ul>
+        <li>Même principe que la matrice d'adjacence, mais on met le <b>poids</b> de l'arc i → j à la place du 1.</li>
+        <li>S'il n'y a pas d'arc : <b>∞</b> (écris <code>inf</code>). Sur la diagonale (aller de i à i) : <b>0</b>.</li>
+      </ul>
+    </div>
+    <div class="xo-grid"><div data-graph="xo5"></div><div class="xo-zone"></div></div>
+  </div>
+
+  <!-- 6 -->
+  <div class="xo" id="xo-6">
+    <h2>6. Parcours en largeur : le tableau avec la file</h2>
+    <div class="box def"><span class="bt">Méthode (comme dans le cours)</span>
+      <ul>
+        <li>Chaque sommet a un état : <b>0</b> = pas encore découvert, <b>1</b> = découvert (il attend dans la file), <b>2</b> = exploré.</li>
+        <li>Étape 0 : le départ est à 1 et il est seul dans la file (déjà rempli).</li>
+        <li>À chaque étape : on <b>sort le premier</b> de la file (c'est le « sommet exploré »). Chacun de ses successeurs encore à 0 passe à 1 et va <b>à la fin</b> de la file (par ordre alphabétique). Puis le sommet exploré passe à 2.</li>
+        <li>Les autres états ne changent pas : on les recopie. On s'arrête quand la file est vide.</li>
+      </ul>
+    </div>
+    <p>Départ <b>A</b>, successeurs pris dans l'ordre alphabétique.</p>
+    <div class="xo-grid xo-stack"><div data-graph="xo6"></div><div class="xo-zone"></div></div>
+  </div>
+
+  <!-- 7 -->
+  <div class="xo" id="xo-7">
+    <h2>7. Parcours en profondeur : le tableau avec la pile</h2>
+    <div class="box def"><span class="bt">Méthode</span>
+      <ul>
+        <li>Exactement le même tableau que la largeur, mais les sommets en attente sont dans une <b>pile</b> : on sort le <b>dernier</b> ajouté (écrit à droite).</li>
+        <li>On ajoute toujours les successeurs encore à 0 par ordre alphabétique, puis on sort celui qui est à droite.</li>
+      </ul>
+    </div>
+    <p>Même graphe que l'exercice 6, départ <b>A</b>.</p>
+    <div class="xo-grid xo-stack"><div data-graph="xo6"></div><div class="xo-zone"></div></div>
+  </div>
+
+  <!-- 8 -->
+  <div class="xo" id="xo-8">
+    <h2>8. Parcours en profondeur récursif</h2>
+    <div class="box def"><span class="bt">Méthode</span>
+<pre class="code"><code>visiter(s) :
+    marquer s
+    pour chaque successeur v de s (ordre alphabétique) :
+        si v n'est pas marqué : visiter(v)</code></pre>
+      <ul>
+        <li>On part tout de suite dans le <b>premier</b> successeur non marqué, sans regarder les autres. On ne revient en arrière que quand on est bloqué.</li>
+        <li>La <b>pile des appels</b> contient le chemin depuis le départ jusqu'au sommet en cours.</li>
+        <li>Différence avec la pile (ex. 7) : la pile marque tous les successeurs d'un coup, la récursivité un seul à la fois. L'ordre change.</li>
+      </ul>
+    </div>
+    <p>Même graphe, départ <b>A</b>.</p>
+    <div class="xo-grid"><div data-graph="xo6"></div><div class="xo-zone"></div></div>
+  </div>
+
+  <!-- 9 -->
+  <div class="xo" id="xo-9">
+    <h2>9. Dijkstra : le tableau des distances</h2>
+    <div class="box def"><span class="bt">Méthode (comme dans le cours)</span>
+      <ul>
+        <li>Étape 0 : le départ vaut <b>0</b>, tous les autres <b>∞</b> (déjà rempli).</li>
+        <li>À chaque étape : on <b>marque</b> le sommet non marqué qui a la <b>plus petite distance</b> (en cas d'égalité, l'ordre alphabétique). Sa distance est alors définitive.</li>
+        <li>Pour chaque successeur v non marqué : si d(sommet marqué) + poids &lt; d(v), on écrit la nouvelle distance avec le <b>parent entre parenthèses</b>, par exemple <code>3 (C)</code>. Sinon on recopie.</li>
+        <li>Toutes les autres cases sont recopiées de la ligne d'avant (même celles des sommets déjà marqués). Le départ s'écrit simplement <code>0</code>.</li>
+      </ul>
+    </div>
+    <p>Même graphe que l'exercice 5, départ <b>A</b>.</p>
+    <div class="xo-grid xo-stack"><div data-graph="xo5"></div><div class="xo-zone"></div></div>
+  </div>
+
+  <!-- 10 -->
+  <div class="xo" id="xo-10">
+    <h2>10. Forte connexité : Desc, Asc et CFC</h2>
+    <div class="box def"><span class="bt">Méthode</span>
+      <ul>
+        <li><b>Desc(x)</b> : un parcours (largeur ou profondeur) depuis x dans le graphe G.</li>
+        <li><b>Asc(x)</b> : le même parcours depuis x dans le <b>transposé</b> (on inverse toutes les flèches).</li>
+        <li><b>CFC(x) = Desc(x) ∩ Asc(x)</b>. On recommence avec un sommet qui n'est encore dans aucune CFC.</li>
+        <li>Graphe réduit : une case par CFC, une flèche s'il y a au moins un arc d'une CFC vers une autre. Source = on n'y entre pas, puits = on n'en sort pas.</li>
+      </ul>
+    </div>
+    <div class="xo-grid"><div data-graph="xo10"></div><div class="xo-zone"></div></div>
+  </div>
+</section>
+
 <!-- ============ FICHE DE RÉVISION GLOBALE (semaines 1 à 5) ============ -->
 <!-- Les schémas r_*.html sont générés par outils/gen_revision_figs.py ; les f3_*.html par outils/gen_fiche_figs.py. -->
 <section class="view" id="view-revision">
@@ -4012,5 +4169,6 @@ public ArrayList&lt;Sommet&gt; explorerLargeur(Sommet s) {
 <script src="js/dijkstra.js"></script>
 <script src="js/cfc.js"></script>
 <script src="js/velo.js"></script>
+<script src="js/exos.js"></script>
 </body>
 </html>
