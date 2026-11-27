@@ -343,6 +343,9 @@ table.grid5 td.p1.p2{box-shadow:inset 0 0 0 3px #3b82f6,inset 0 0 0 6px #f97316}
 table.xo-t td{padding:3px 4px}
 input.xi{width:2.6em;text-align:center;font:inherit;font-family:var(--mono);font-size:.92rem;padding:3px 4px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink)}
 input.xi.mid{width:5.2em}
+input.xi.sm{width:2.1em;padding:3px 2px}
+table.xo-dij td,table.xo-dij th{padding:4px 3px}
+table.xo-dij tr:nth-child(2) th{font-size:.8rem}
 input.xi.wide{width:11em;text-align:left}
 input.xi:focus{outline:2px solid var(--accent);outline-offset:1px}
 input.xi.ok{border-color:var(--ok);background:var(--ok-soft)}

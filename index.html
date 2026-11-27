@@ -3696,12 +3696,13 @@ while (!file.isEmpty()) {
   <!-- 9 -->
   <div class="xo" id="xo-9">
     <h2>9. Dijkstra : le tableau des distances</h2>
-    <div class="box def"><span class="bt">Méthode (comme dans le cours)</span>
+    <div class="box def"><span class="bt">Méthode (tableau de l'exercice 9 du cours)</span>
       <ul>
-        <li>Étape 0 : le départ vaut <b>0</b>, tous les autres <b>∞</b> (déjà rempli).</li>
-        <li>À chaque étape : on <b>marque</b> le sommet non marqué qui a la <b>plus petite distance</b> (en cas d'égalité, l'ordre alphabétique). Sa distance est alors définitive.</li>
-        <li>Pour chaque successeur v non marqué : si d(sommet marqué) + poids &lt; d(v), on écrit la nouvelle distance avec le <b>parent entre parenthèses</b>, par exemple <code>3 (C)</code>. Sinon on recopie.</li>
-        <li>Toutes les autres cases sont recopiées de la ligne d'avant (même celles des sommets déjà marqués). Le départ s'écrit simplement <code>0</code>.</li>
+        <li>Pour chaque sommet, trois colonnes : <b>M</b> = marqué (0 ou 1), <b>d<sub>p</sub></b> = distance provisoire, <b>P</b> = parent (le sommet d'où on vient).</li>
+        <li>Étape 0 (déjà remplie) : personne n'est marqué ; le départ a d<sub>p</sub> = <b>0</b> et P = <b>-</b> ; tous les autres ont <b>∞</b> et <b>?</b>.</li>
+        <li>À chaque étape : on <b>marque</b> (M passe à 1) le sommet non marqué qui a la <b>plus petite</b> d<sub>p</sub> (égalité : ordre alphabétique). Sa distance devient définitive.</li>
+        <li>Pour chaque successeur v <b>non marqué</b> de ce sommet : si d<sub>p</sub>(marqué) + poids &lt; d<sub>p</sub>(v), on remplace d<sub>p</sub>(v) par la nouvelle valeur et P(v) par le sommet marqué. Sinon on ne touche à rien.</li>
+        <li>Toutes les autres cases sont <b>recopiées</b> de la ligne d'avant. Un 1 dans M reste 1. On s'arrête quand tout est marqué.</li>
       </ul>
     </div>
     <p>Même graphe que l'exercice 5, départ <b>A</b>.</p>

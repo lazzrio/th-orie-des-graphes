@@ -61,8 +61,12 @@
   function dijkstra(spec, s) {
     var L = labels(spec), d = {}, p = {}, mq = {}, rows = [], modifs = {};
     L.forEach(function (x) { d[x] = Infinity; modifs[x] = 0; }); d[s] = 0;
-    var cell = function (x) { return d[x] === Infinity ? "∞" : (x === s ? "0" : d[x] + " (" + p[x] + ")"); };
-    var snap = function (u) { var r = { u: u, c: {} }; L.forEach(function (x) { r.c[x] = cell(x); }); return r; };
+    /* une ligne du tableau du cours : pour chaque sommet M (marqué 0/1), dp (distance provisoire), P (parent) */
+    var snap = function (u) {
+      var r = { u: u, c: {} };
+      L.forEach(function (x) { r.c[x] = { m: mq[x] ? "1" : "0", dp: d[x] === Infinity ? "∞" : String(d[x]), par: x === s ? "-" : (p[x] || "?") }; });
+      return r;
+    };
     rows.push(snap("—"));
     for (;;) {
       var u = null;
@@ -105,6 +109,11 @@
         return l.length % 2 ? "?" : o.sort().join(" ");
       };
       return g !== "" && pr(g) === pr(ans);
+    }
+    if (mode === "sym") {
+      if (ans === "-") return /^[-—–]$/.test(g);
+      if (ans === "?") return g === "?";
+      return g !== "" && toks(g).join(" ") === toks(ans).join(" ");
     }
     if (mode === "dij") {
       var n = function (s) { return toks(String(s).replace(/\(\s*[-—–]\s*\)/g, "")).join(""); };
@@ -275,16 +284,25 @@
   function tabDijkstra(id, spec, s, qs) {
     var b = block(id); if (!b) return;
     var L = labels(spec), r = dijkstra(spec, s);
-    var T = table(["Étape", "Marqué"].concat(L));
+    /* même tableau que l'exercice 9 du cours : Étape | pour chaque sommet : M, dp, P */
+    var T = table(null), h1 = document.createElement("tr"), h2 = document.createElement("tr");
+    var e = th("Étape"); e.rowSpan = 2; h1.appendChild(e);
+    L.forEach(function (x) {
+      var c = th(x); c.colSpan = 3; h1.appendChild(c);
+      ["M", "dp", "P"].forEach(function (t) { h2.appendChild(th(t)); });
+    });
+    T.t.className += " xo-dij"; T.t.appendChild(h1); T.t.appendChild(h2);
     r.rows.forEach(function (row, k) {
       var tr = document.createElement("tr"); tr.appendChild(th(String(k)));
-      if (k === 0) {
-        tr.appendChild(td("—"));
-        L.forEach(function (x) { tr.appendChild(td(row.c[x])); });
-      } else {
-        tr.appendChild(td(input(row.u, "seq")));
-        L.forEach(function (x) { tr.appendChild(td(input(row.c[x], "dij", "mid"))); });
-      }
+      L.forEach(function (x) {
+        var c = row.c[x];
+        if (k === 0) { tr.appendChild(td(c.m)); tr.appendChild(td(c.dp)); tr.appendChild(td(c.par)); }
+        else {
+          tr.appendChild(td(input(c.m, "seq", "sm")));
+          tr.appendChild(td(input(c.dp, "seq", "sm")));
+          tr.appendChild(td(input(c.par, "sym", "sm")));
+        }
+      });
       T.t.appendChild(tr);
     });
     b.querySelector(".xo-zone").appendChild(T.wrap);
@@ -372,7 +390,7 @@
     return [
       ["Ordre de marquage :", r.ordre.join(" "), "seq", "à chaque étape on marque le sommet non marqué de plus petite distance."],
       ["Distance de A à F :", String(r.d.F), "seq", "valeur de F quand il est marqué."],
-      ["Plus court chemin de A à F (en remontant les parents) :", chemin(r.p, "A", "F").join(" "), "seq", "F ← E ← D ← B ← C ← A : on lit la lettre entre parenthèses à la dernière ligne."],
+      ["Plus court chemin de A à F (en remontant les parents) :", chemin(r.p, "A", "F").join(" "), "seq", "F ← E ← D ← B ← C ← A : on lit la colonne P de la dernière ligne."],
       ["Combien de fois la distance de E a-t-elle été modifiée ?", String(r.modifs.E), "seq", "∞ → 12 (en marquant C) → 10 (en marquant D)."],
       ["La distance de B a baissé de 4 à 3 : grâce à quel sommet marqué ?", "C", "seq", "en marquant C (distance 2) : 2 + 1 = 3 < 4."]
     ];
